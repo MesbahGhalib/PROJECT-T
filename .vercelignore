@@ -1,5 +1,7 @@
 .next
 node_modules
+.vercel/output
+.vercel/.env*
 playwright-report
 test-results
 coverage
