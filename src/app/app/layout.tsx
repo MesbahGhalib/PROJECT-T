@@ -4,6 +4,8 @@ import { signOutAction } from "@/app/login/actions";
 import { Button } from "@/components/ui/button";
 import { requireAuthenticatedUser } from "@/lib/auth/session";
 
+export const dynamic = "force-dynamic";
+
 export default async function AppLayout({
   children,
 }: {
