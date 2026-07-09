@@ -1,0 +1,13 @@
+node_modules
+.next
+playwright-report
+test-results
+coverage
+build
+out
+package-lock.json
+AGENTS.md
+CLAUDE.md
+INSTRUCTIONS.md
+PHASE-1-AUDIT.md
+PHASE-1-IMPLEMENTATION-CHECKLIST.md
