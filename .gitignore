@@ -44,6 +44,10 @@ yarn-error.log*
 # local scratch work
 /temp-foundation/
 
+# raw design source drops
+/Images/
+/stitch_webmayestro_visual_identity_suite/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

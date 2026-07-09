@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
+import { VisualAsset } from "@/components/site/visual-asset";
 import { useCases } from "@/content/site-content";
 import { createPageMetadata } from "@/lib/metadata";
 
@@ -71,6 +72,9 @@ export default async function UseCasePage({ params }: UseCasePageProps) {
               <Link href="/beta#early-access-form">Request Early Access</Link>
             </Button>
           </div>
+        </div>
+        <div className="flex-1">
+          <VisualAsset asset="serviceUseCases" priority />
         </div>
       </section>
 

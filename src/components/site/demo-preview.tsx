@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { useCases } from "@/content/site-content";
+import { VisualAsset } from "@/components/site/visual-asset";
 
 const defaultSlug = useCases[0].slug;
 
@@ -60,6 +61,14 @@ export function DemoPreview() {
             {item.shortLabel}
           </Button>
         ))}
+      </div>
+
+      <div className="mt-6">
+        <VisualAsset
+          asset="workflowJourney"
+          className="rounded-3xl"
+          sizes="(max-width: 768px) 100vw, 1100px"
+        />
       </div>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-[0.95fr_1.05fr]">

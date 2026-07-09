@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Sparkles } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { VisualAsset } from "@/components/site/visual-asset";
 import { createPageMetadata } from "@/lib/metadata";
 import { WaitlistForm } from "@/components/forms/WaitlistForm";
 
@@ -30,6 +31,9 @@ export default function BetaPage() {
               is free, and pilot partner opportunities are available.
             </p>
           </div>
+        </div>
+        <div className="flex-1">
+          <VisualAsset asset="pricingEarlyAccess" priority />
         </div>
       </section>
 

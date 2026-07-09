@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Sparkles } from "lucide-react";
 
+import { VisualAsset } from "@/components/site/visual-asset";
 import { createPageMetadata } from "@/lib/metadata";
 
 const useCases = [
@@ -36,6 +37,9 @@ export default function UseCasesPage() {
               businesses.
             </p>
           </div>
+        </div>
+        <div className="flex-1">
+          <VisualAsset asset="serviceUseCases" priority />
         </div>
       </section>
 

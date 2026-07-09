@@ -9,6 +9,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { VisualAsset } from "@/components/site/visual-asset";
 
 const previewLeads = [
   {
@@ -128,6 +129,14 @@ export function DashboardPreview() {
             </p>
           </CardContent>
         </Card>
+      </div>
+
+      <div className="mt-6">
+        <VisualAsset
+          asset="dashboardPreview"
+          className="rounded-3xl"
+          sizes="(max-width: 768px) 100vw, 1100px"
+        />
       </div>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-[1.15fr_0.85fr]">

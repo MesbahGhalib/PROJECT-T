@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Sparkles } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { VisualAsset } from "@/components/site/visual-asset";
 import { publicCompanyProfile } from "@/config/company";
 import { createPageMetadata } from "@/lib/metadata";
 
@@ -31,6 +32,9 @@ export default function AboutPage() {
               applications.
             </p>
           </div>
+        </div>
+        <div className="flex-1">
+          <VisualAsset asset="founderWorkstation" priority />
         </div>
       </section>
 

@@ -1,6 +1,7 @@
 import { Sparkles } from "lucide-react";
 
 import { StatusBadge } from "@/components/ui/status-badge";
+import { VisualAsset } from "@/components/site/visual-asset";
 import { productStatusConfig } from "@/config/product-status";
 import { createPageMetadata } from "@/lib/metadata";
 
@@ -46,6 +47,9 @@ export default function RoadmapPage() {
               See what's planned for WebMayestro.
             </p>
           </div>
+        </div>
+        <div className="flex-1">
+          <VisualAsset asset="founderWorkstation" priority />
         </div>
       </section>
 

@@ -1,4 +1,5 @@
 import { InlineNotice } from "@/components/ui/inline-notice";
+import { VisualFeatureSection, VisualAsset } from "@/components/site/visual-asset";
 import { createPageMetadata } from "@/lib/metadata";
 import { Sparkles } from "lucide-react";
 import { DemoContent } from "./demo-content";
@@ -31,7 +32,25 @@ export default function DemoPage() {
             </p>
           </div>
         </div>
+        <div className="flex-1">
+          <VisualAsset asset="workflowJourney" priority />
+        </div>
       </section>
+
+      <VisualFeatureSection
+        asset="appointmentBooking"
+        eyebrow="Booking Step"
+        title="The demo shows inquiry capture moving into appointment selection."
+        description="The visual supports the booking moment while the live demo below remains fully interactive."
+      />
+
+      <VisualFeatureSection
+        asset="followUpAutomation"
+        eyebrow="Follow-up Step"
+        title="Follow-up visibility is part of the demo workflow."
+        description="The demo flow keeps customer next steps visible after the first inquiry and booking interaction."
+        reverse
+      />
 
       <section className="mx-auto mt-8 w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <InlineNotice title="Demo Environment" variant="warning">

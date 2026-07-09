@@ -1,4 +1,7 @@
 import Link from "next/link";
+import Image from "next/image";
+
+import { visualAssets } from "@/config/visual-assets";
 
 export function Logo() {
   return (
@@ -6,35 +9,15 @@ export function Logo() {
       href="/"
       className="inline-flex items-center gap-3 rounded-full px-2 py-1 focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:outline-none"
     >
-      <span className="flex size-10 items-center justify-center rounded-2xl bg-sky-600 text-white shadow-lg shadow-sky-600/25 dark:bg-sky-400 dark:text-slate-950">
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 40 40"
-          className="size-5"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            d="M8 12.5L20 6l12 6.5v15L20 34 8 27.5v-15Z"
-            stroke="currentColor"
-            strokeWidth="2.6"
-          />
-          <path
-            d="M13 16h14M13 21h10M13 26h8"
-            stroke="currentColor"
-            strokeLinecap="round"
-            strokeWidth="2.6"
-          />
-        </svg>
-      </span>
-      <span>
-        <span className="block text-sm font-semibold tracking-[0.28em] text-sky-600 uppercase dark:text-sky-300">
-          WebMayestro
-        </span>
-        <span className="text-muted-foreground block text-sm">
-          AI Front Desk Automation
-        </span>
-      </span>
+      <Image
+        src={visualAssets.refinedLogo.src}
+        alt={visualAssets.refinedLogo.alt}
+        width={visualAssets.refinedLogo.width}
+        height={visualAssets.refinedLogo.height}
+        sizes="220px"
+        className="h-11 w-auto rounded-2xl bg-white px-3 py-2 shadow-lg shadow-sky-950/20"
+        priority
+      />
     </Link>
   );
 }

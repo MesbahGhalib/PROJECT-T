@@ -9,6 +9,10 @@ import Link from "next/link";
 
 import { DashboardPreview } from "@/components/site/dashboard-preview";
 import { DemoPreview } from "@/components/site/demo-preview";
+import {
+  VisualAsset,
+  VisualFeatureSection,
+} from "@/components/site/visual-asset";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { publicCompanyProfile } from "@/config/company";
@@ -79,50 +83,12 @@ export default function Home() {
         </div>
 
         <div className="flex-1">
-          <div className="border-border/80 bg-card/95 overflow-hidden rounded-[2rem] border p-6 shadow-2xl shadow-slate-950/5 dark:shadow-black/20">
-            <div className="border-border/70 flex items-center justify-between gap-3 border-b pb-4">
-              <div>
-                <p className="text-foreground text-sm font-semibold">
-                  Product snapshot
-                </p>
-                <p className="text-muted-foreground text-sm">
-                  Honest status, zero-cost architecture, and founder-built
-                  execution.
-                </p>
-              </div>
-              <StatusBadge status={productStatusConfig.overall} />
-            </div>
-            <dl className="mt-6 grid gap-4 sm:grid-cols-2">
-              <div className="bg-background rounded-2xl p-4">
-                <dt className="text-muted-foreground text-sm">
-                  Business model
-                </dt>
-                <dd className="text-foreground mt-2 font-medium">
-                  {publicCompanyProfile.businessModel}
-                </dd>
-              </div>
-              <div className="bg-background rounded-2xl p-4">
-                <dt className="text-muted-foreground text-sm">
-                  Funding status
-                </dt>
-                <dd className="text-foreground mt-2 font-medium">
-                  {publicCompanyProfile.fundingStatus}
-                </dd>
-              </div>
-              <div className="bg-background rounded-2xl p-4">
-                <dt className="text-muted-foreground text-sm">Team size</dt>
-                <dd className="text-foreground mt-2 font-medium">
-                  {publicCompanyProfile.teamSize} founder-developer
-                </dd>
-              </div>
-              <div className="bg-background rounded-2xl p-4">
-                <dt className="text-muted-foreground text-sm">Focus</dt>
-                <dd className="text-foreground mt-2 font-medium">
-                  Lead capture, booking, follow-up automation
-                </dd>
-              </div>
-            </dl>
-          </div>
+          <VisualAsset
+            asset="heroDashboard"
+            priority
+            sizes="(max-width: 1024px) 100vw, 50vw"
+            className="shadow-sky-950/50"
+          />
         </div>
       </section>
 
@@ -175,6 +141,28 @@ export default function Home() {
         </div>
       </section>
 
+      <VisualFeatureSection
+        asset="leadCaptureForm"
+        eyebrow="Lead Capture"
+        title="Turn website inquiries into structured leads."
+        description="The intake experience shows how a visitor request can become a clean lead record with contact details, service intent, and next-step context."
+      />
+
+      <VisualFeatureSection
+        asset="appointmentBooking"
+        eyebrow="Appointment Booking"
+        title="Guide customers toward the next available booking step."
+        description="The booking visual supports the core WebMayestro promise: fewer missed requests, clearer appointment windows, and faster front-desk response."
+        reverse
+      />
+
+      <VisualFeatureSection
+        asset="followUpAutomation"
+        eyebrow="Follow-up Automation"
+        title="Keep pending customers visible after the first inquiry."
+        description="Follow-up automation keeps the sales recovery work visible without pretending that production automation is live before configuration is verified."
+      />
+
       <section className="mx-auto mt-16 w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <article className="border-border/80 bg-card/90 rounded-[2rem] border p-6 shadow-sm">
           <p className="text-sm font-semibold tracking-[0.28em] text-sky-600 uppercase dark:text-sky-300">
@@ -195,6 +183,14 @@ export default function Home() {
       <section className="mx-auto mt-16 w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <DemoPreview />
       </section>
+
+      <VisualFeatureSection
+        asset="serviceUseCases"
+        eyebrow="Service Business Use Cases"
+        title="A visual system for clinics, salons, coaching centers, repair shops, and real estate."
+        description="WebMayestro is positioned around appointment-driven local service teams, so the use-case imagery reinforces the actual audience instead of generic AI decoration."
+        reverse
+      />
 
       <section className="mx-auto mt-16 w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl space-y-3">

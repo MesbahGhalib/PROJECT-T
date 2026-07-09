@@ -3,6 +3,10 @@ import Link from "next/link";
 
 import { DashboardPreview } from "@/components/site/dashboard-preview";
 import { DemoPreview } from "@/components/site/demo-preview";
+import {
+  VisualAsset,
+  VisualFeatureSection,
+} from "@/components/site/visual-asset";
 import { Button } from "@/components/ui/button";
 import {
   currentLimitations,
@@ -22,7 +26,7 @@ export const metadata = createPageMetadata({
 export default function ProductPage() {
   return (
     <div className="pb-16">
-      <section className="mx-auto flex w-full max-w-7xl flex-col gap-12 px-4 pt-14 pb-10 sm:px-6 lg:px-8 lg:pt-20 lg:pb-16">
+      <section className="mx-auto flex w-full max-w-7xl flex-col gap-12 px-4 pt-14 pb-10 sm:px-6 lg:flex-row lg:items-center lg:px-8 lg:pt-20 lg:pb-16">
         <div className="max-w-3xl flex-1 space-y-8">
           <div className="inline-flex items-center gap-2 rounded-full border border-sky-500/20 bg-sky-500/10 px-4 py-2 text-sm font-medium text-sky-700 dark:text-sky-300">
             <Sparkles className="size-4" aria-hidden="true" />
@@ -49,6 +53,9 @@ export default function ProductPage() {
               <Link href="/demo">Try Interactive Demo</Link>
             </Button>
           </div>
+        </div>
+        <div className="flex-1">
+          <VisualAsset asset="automationBanner" priority />
         </div>
       </section>
 
@@ -89,6 +96,28 @@ export default function ProductPage() {
         </div>
       </section>
 
+      <VisualFeatureSection
+        asset="leadCaptureForm"
+        eyebrow="Lead Capture"
+        title="Capture inquiries before they disappear into inboxes and missed calls."
+        description="The lead capture visual shows the website intake layer that turns visitor context into a structured front-desk record."
+      />
+
+      <VisualFeatureSection
+        asset="appointmentBooking"
+        eyebrow="Booking Flow"
+        title="Move qualified inquiries toward appointment windows."
+        description="WebMayestro presents booking as a guided next step for service teams, not a disconnected calendar widget."
+        reverse
+      />
+
+      <VisualFeatureSection
+        asset="followUpAutomation"
+        eyebrow="Follow-up Layer"
+        title="Keep follow-up work visible after the first response."
+        description="The follow-up visual supports reminders, customer re-engagement, and sales recovery without adding fake automation claims."
+      />
+
       <section className="mx-auto mt-16 w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl space-y-3">
           <p className="text-sm font-semibold tracking-[0.28em] text-sky-600 uppercase dark:text-sky-300">
@@ -121,6 +150,7 @@ export default function ProductPage() {
 
       <section className="mx-auto mt-16 w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-6 lg:grid-cols-2">
+          <VisualAsset asset="workflowJourney" className="lg:col-span-2" />
           <article className="border-border/80 bg-card/90 rounded-[2rem] border p-6 shadow-sm">
             <p className="text-sm font-semibold tracking-[0.28em] text-sky-600 uppercase dark:text-sky-300">
               Current MVP capabilities

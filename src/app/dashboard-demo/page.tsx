@@ -1,4 +1,5 @@
 import { createPageMetadata } from "@/lib/metadata";
+import { VisualAsset } from "@/components/site/visual-asset";
 import { Sparkles } from "lucide-react";
 import { loadDemoDashboardData } from "./actions";
 import { DashboardContent } from "./dashboard-content";
@@ -31,6 +32,9 @@ export default async function DashboardDemoPage() {
               dashboard.
             </p>
           </div>
+        </div>
+        <div className="flex-1">
+          <VisualAsset asset="dashboardPreview" priority />
         </div>
       </section>
 

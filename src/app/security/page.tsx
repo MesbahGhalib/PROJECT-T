@@ -1,5 +1,6 @@
 import { ShieldCheck, Sparkles } from "lucide-react";
 
+import { VisualAsset } from "@/components/site/visual-asset";
 import { createPageMetadata } from "@/lib/metadata";
 
 export const metadata = createPageMetadata({
@@ -25,6 +26,9 @@ export default function SecurityPage() {
               Learn about WebMayestro's security practices.
             </p>
           </div>
+        </div>
+        <div className="flex-1">
+          <VisualAsset asset="trustSecurity" priority />
         </div>
       </section>
 

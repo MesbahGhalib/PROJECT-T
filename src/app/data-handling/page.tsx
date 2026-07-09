@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Sparkles } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { VisualAsset } from "@/components/site/visual-asset";
 import { createPageMetadata } from "@/lib/metadata";
 
 export const metadata = createPageMetadata({
@@ -29,6 +30,9 @@ export default function DataHandlingPage() {
               policies.
             </p>
           </div>
+        </div>
+        <div className="flex-1">
+          <VisualAsset asset="trustSecurity" priority />
         </div>
       </section>
 

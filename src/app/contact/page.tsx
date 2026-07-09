@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Mail, Sparkles } from "lucide-react";
 
 import { ContactForm } from "@/components/forms/ContactForm";
+import { VisualAsset } from "@/components/site/visual-asset";
 import { Button } from "@/components/ui/button";
 import { publicCompanyProfile } from "@/config/company";
 import { createPageMetadata } from "@/lib/metadata";
@@ -16,7 +17,7 @@ export const metadata = createPageMetadata({
 export default function ContactPage() {
   return (
     <div className="pb-16">
-      <section className="mx-auto flex w-full max-w-7xl flex-col gap-12 px-4 pt-14 pb-10 sm:px-6 lg:px-8 lg:pt-20 lg:pb-16">
+      <section className="mx-auto flex w-full max-w-7xl flex-col gap-12 px-4 pt-14 pb-10 sm:px-6 lg:flex-row lg:items-center lg:px-8 lg:pt-20 lg:pb-16">
         <div className="max-w-3xl flex-1 space-y-8">
           <div className="inline-flex items-center gap-2 rounded-full border border-sky-500/20 bg-sky-500/10 px-4 py-2 text-sm font-medium text-sky-700 dark:text-sky-300">
             <Sparkles className="size-4" aria-hidden="true" />
@@ -39,6 +40,9 @@ export default function ContactPage() {
               <Link href="/beta">Join Early Access</Link>
             </Button>
           </div>
+        </div>
+        <div className="flex-1">
+          <VisualAsset asset="leadCaptureForm" priority />
         </div>
       </section>
 

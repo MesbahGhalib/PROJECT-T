@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Sparkles } from "lucide-react";
 
+import { VisualAsset } from "@/components/site/visual-asset";
 import { Button } from "@/components/ui/button";
 import { createPageMetadata } from "@/lib/metadata";
 
@@ -28,6 +29,9 @@ export default function PricingPage() {
               WebMayestro is currently in early access and free to try.
             </p>
           </div>
+        </div>
+        <div className="flex-1">
+          <VisualAsset asset="pricingEarlyAccess" priority />
         </div>
       </section>
 

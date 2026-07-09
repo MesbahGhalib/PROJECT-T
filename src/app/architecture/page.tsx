@@ -1,4 +1,5 @@
 import { createPageMetadata } from "@/lib/metadata";
+import { VisualAsset } from "@/components/site/visual-asset";
 import { Sparkles } from "lucide-react";
 
 const architectureItems = [
@@ -44,6 +45,9 @@ export default function ArchitecturePage() {
               Learn about WebMayestro&apos;s current and planned architecture.
             </p>
           </div>
+        </div>
+        <div className="flex-1">
+          <VisualAsset asset="workflowJourney" priority />
         </div>
       </section>
 
