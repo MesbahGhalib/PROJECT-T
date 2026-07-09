@@ -5,8 +5,17 @@ import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useCases } from "@/content/site-content";
 import { VisualAsset } from "@/components/site/visual-asset";
+import type { VisualAssetKey } from "@/config/visual-assets";
 
 const defaultSlug = useCases[0].slug;
+const previewAssets: Record<(typeof useCases)[number]["slug"], VisualAssetKey> =
+  {
+    clinics: "clinicAutomation",
+    salons: "salonAutomation",
+    "coaching-centers": "coachingAutomation",
+    "repair-shops": "repairAutomation",
+    "real-estate": "realEstateAutomation",
+  };
 
 export function DemoPreview() {
   const [selectedSlug, setSelectedSlug] = useState(defaultSlug);
@@ -65,8 +74,10 @@ export function DemoPreview() {
 
       <div className="mt-6">
         <VisualAsset
-          asset="workflowJourney"
-          className="rounded-3xl"
+          key={selectedCase.slug}
+          asset={previewAssets[selectedCase.slug]}
+          className="rounded-3xl bg-slate-950 transition-all duration-300"
+          imageClassName="aspect-square object-cover object-top sm:aspect-[16/9]"
           sizes="(max-width: 768px) 100vw, 1100px"
         />
       </div>

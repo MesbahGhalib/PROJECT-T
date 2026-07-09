@@ -65,6 +65,36 @@ export const visualAssets = {
     width: 1376,
     height: 768,
   },
+  clinicAutomation: {
+    src: "/webmayestro-visuals/clinic-ai-automation.png",
+    alt: "Clinic AI automation dashboard streamlining patient care and appointments",
+    width: 1024,
+    height: 1024,
+  },
+  salonAutomation: {
+    src: "/webmayestro-visuals/salon-ai-automation.png",
+    alt: "Salon AI automation dashboard for guest bookings and follow-up workflows",
+    width: 1024,
+    height: 1024,
+  },
+  coachingAutomation: {
+    src: "/webmayestro-visuals/coaching-ai-automation.png",
+    alt: "Coaching center AI automation dashboard for student inquiries and enrollment",
+    width: 1024,
+    height: 1024,
+  },
+  repairAutomation: {
+    src: "/webmayestro-visuals/repair-ai-automation.png",
+    alt: "Repair shop AI automation dashboard for service intake and diagnostics",
+    width: 1024,
+    height: 1024,
+  },
+  realEstateAutomation: {
+    src: "/webmayestro-visuals/real-estate-ai-automation.png",
+    alt: "Real estate AI automation dashboard for property lead qualification and viewings",
+    width: 1024,
+    height: 1024,
+  },
   pricingEarlyAccess: {
     src: "/webmayestro-visuals/pricing-early-access.png",
     alt: "Early access and pricing visual for WebMayestro",

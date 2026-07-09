@@ -60,7 +60,7 @@ export default function RootLayout({
             Skip to content
           </a>
           <div className="relative flex min-h-screen flex-col">
-            <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[32rem] bg-[radial-gradient(circle_at_top,_rgba(14,165,233,0.18),_transparent_55%)]" />
+            <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[28rem] bg-gradient-to-b from-sky-200/35 to-transparent dark:from-sky-950/35" />
             <SiteHeader />
             <main id="main-content" className="flex-1">
               {children}
