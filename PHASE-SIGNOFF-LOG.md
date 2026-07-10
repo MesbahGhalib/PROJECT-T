@@ -237,3 +237,25 @@ Status values:
   - Updated secret scan guardrails to include `RESEND_API_KEY` and documented Resend env vars (`scripts/security-scan.mjs`, `.env.example`)
   - Validation passed: `npx tsc --noEmit`, `npm run lint`, `npm run test -- --run`, `npm run test:security`, `npm run build`
 - Decision: PASS (Track B complete)
+
+## Lumi Grounded-Chat Release
+
+### Lumi W0 - Scope And Release Gate
+
+- Status: PASS
+- Scope freeze date: 2026-07-10
+- Evidence:
+  - docs/LUMI-EXECUTION-CONTRACT.md
+  - docs/LUMI-W0-REQUIREMENTS-BASELINE.md
+  - Existing isolated launcher: src/components/lumi/lumi-chatbot-pet.tsx
+- Decisions:
+  - NVIDIA NIM is the primary development profile; OpenRouter remains a
+    compatible disabled alternate profile.
+  - All provider and n8n integration stays server-only and disabled until the
+    later gates pass.
+  - Public knowledge is limited to reviewed WebMayestro routes.
+  - Raw visitor messages and model output are not persisted by default.
+- Risks:
+  - Provider credentials, privacy/routing controls, hosted n8n, and production
+    quotas are external W3/W6/W7 activation requirements.
+- Decision: PASS (proceed to Lumi W1)
