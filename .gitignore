@@ -44,6 +44,9 @@ yarn-error.log*
 # local scratch work
 /temp-foundation/
 
+# Local one-time secret handoff. Never commit this file.
+/APIKEY.MD
+
 # raw design source drops
 /Images/
 /stitch_webmayestro_visual_identity_suite/
