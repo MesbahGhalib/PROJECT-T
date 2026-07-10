@@ -37,6 +37,9 @@ export default async function AppLayout({
               <Link href="/app/integrations">Integrations</Link>
             </Button>
             <Button asChild variant="secondary" size="sm">
+              <Link href="/app/lumi">Lumi</Link>
+            </Button>
+            <Button asChild variant="secondary" size="sm">
               <Link href="/app/settings">Automation settings</Link>
             </Button>
             <Button asChild variant="secondary" size="sm">
