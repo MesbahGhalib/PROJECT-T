@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { randomUUID } from "crypto";
 
 import { assessFormSubmission } from "@/lib/forms/protection";
 import {
@@ -9,6 +10,12 @@ import {
   getDefaultLumiModelProfile,
   getLumiCredential,
 } from "@/lib/lumi/profiles";
+import {
+  buildLumiKnowledgeContext,
+  createLumiCitations,
+  resolveLumiKnowledge,
+} from "@/lib/lumi/knowledge";
+import { requestLumiCompletion } from "@/lib/lumi/provider";
 import {
   LUMI_SESSION_COOKIE,
   LUMI_SESSION_TTL_SECONDS,
@@ -43,7 +50,9 @@ function isSameOriginRequest(request: Request) {
   }
 }
 
-function unavailable(code: "lumi_disabled" | "lumi_setup_pending") {
+function unavailable(
+  code: "lumi_disabled" | "lumi_setup_pending" | "lumi_unavailable",
+) {
   return NextResponse.json(
     {
       code,
@@ -177,12 +186,71 @@ export async function POST(request: Request) {
   const sessionId = await provisionLumiSession(
     getRequestCookie(request, LUMI_SESSION_COOKIE),
   );
-  void recordLumiEvent({
-    sessionId,
+  const requestId = randomUUID();
+  const knowledgeDocuments = resolveLumiKnowledge(parsed.data);
+  if (knowledgeDocuments.length === 0) {
+    void recordLumiEvent({
+      requestId,
+      sessionId,
+      profile,
+      status: "completed",
+      inputCharacterCount: parsed.data.message.length,
+    });
+
+    return attachSessionCookie(
+      NextResponse.json(
+        {
+          requestId,
+          answer:
+            "I do not have verified details for that yet. I can help with WebMayestro's product, use cases, demo, pricing, security, or contact options.",
+          citations: [],
+        },
+        { status: 200, headers: { "cache-control": "no-store" } },
+      ),
+      sessionId,
+    );
+  }
+
+  const startedAt = Date.now();
+  const completion = await requestLumiCompletion({
     profile,
-    status: "setup_pending",
-    inputCharacterCount: parsed.data.message.length,
+    message: parsed.data.message,
+    knowledgeContext: buildLumiKnowledgeContext(knowledgeDocuments),
   });
 
-  return attachSessionCookie(unavailable("lumi_setup_pending"), sessionId);
+  if (!completion.ok) {
+    void recordLumiEvent({
+      requestId,
+      sessionId,
+      profile,
+      status: "failed",
+      inputCharacterCount: parsed.data.message.length,
+      latencyMs: Date.now() - startedAt,
+      sanitizedErrorClass: completion.errorClass,
+    });
+
+    return attachSessionCookie(unavailable("lumi_unavailable"), sessionId);
+  }
+
+  void recordLumiEvent({
+    requestId,
+    sessionId,
+    profile,
+    status: "completed",
+    inputCharacterCount: parsed.data.message.length,
+    latencyMs: Date.now() - startedAt,
+    outputTokenCount: completion.outputTokenCount,
+  });
+
+  return attachSessionCookie(
+    NextResponse.json(
+      {
+        requestId,
+        answer: completion.answer,
+        citations: createLumiCitations(knowledgeDocuments),
+      },
+      { status: 200, headers: { "cache-control": "no-store" } },
+    ),
+    sessionId,
+  );
 }

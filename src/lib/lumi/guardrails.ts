@@ -36,6 +36,8 @@ export function getLumiSafeErrorMessage(code: LumiChatErrorCode) {
       return "Please send a valid question for Lumi.";
     case "lumi_setup_pending":
       return "Lumi is being prepared. Please use the product, demo, or contact pages for now.";
+    case "lumi_unavailable":
+      return "Lumi is temporarily unavailable. Please use the product, demo, or contact pages for now.";
     case "lumi_disabled":
       return "Lumi is not available yet.";
   }

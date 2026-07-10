@@ -72,7 +72,8 @@ Approved initial bases:
 
 1. NVIDIA NIM: https://integrate.api.nvidia.com/v1
 2. OpenRouter: https://openrouter.ai/api/v1
-3. Compatible: explicit server allowlist added in code and reviewed per host.
+3. Compatible: explicit server environment allowlist, reviewed per host, and
+   never supplied by a browser, tenant setting, header, or n8n payload.
 
 The API accepts no profile-related field. Model changes are owner operations,
 run through the W4 evaluation set and W7 canary before activation.

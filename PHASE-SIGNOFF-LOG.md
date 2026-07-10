@@ -306,6 +306,9 @@ Status values:
     and citation metadata. It does not use private CRM or customer data.
   - Short-lived, HTTP-only anonymous session handling and best-effort redacted
     telemetry. Raw prompts and model responses remain unpersisted.
+  - A server-only OpenAI-compatible provider adapter for NVIDIA NIM,
+    OpenRouter, and reviewed compatible base URLs. It uses a fixed profile,
+    timeout, bounded output, and sanitized failure classes.
   - Backward-safe Supabase migration with service-role-only RLS and no raw
     chat-message table.
   - Safe same-origin API route that fails closed while disabled and makes no
@@ -321,7 +324,8 @@ Status values:
   - Supabase migration 20260710110000 applied and verified against the linked
     remote project.
 - Gate:
-  - Implement profile-backed provider calls, approved knowledge retrieval,
-    rate-limit/Turnstile integration, redacted telemetry, and session handling.
-  - Apply and verify the migration only after SQL/RLS review.
-  - Do not enable a provider or wire the public panel until W3 and W4 pass.
+  - Add response-quality, output-safety, and streamed-response interruption
+    coverage required by the execution contract.
+  - Apply no production provider profile until its privacy review, server key,
+    Turnstile, and Vercel feature flag are configured and separately verified.
+  - Do not wire the public panel until W3 and W4 pass.

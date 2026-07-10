@@ -67,6 +67,7 @@ export async function recordLumiEvent({
   inputCharacterCount,
   latencyMs,
   sanitizedErrorClass,
+  outputTokenCount,
 }: {
   requestId?: string;
   sessionId?: string | null;
@@ -75,6 +76,7 @@ export async function recordLumiEvent({
   inputCharacterCount: number;
   latencyMs?: number;
   sanitizedErrorClass?: string;
+  outputTokenCount?: number;
 }): Promise<void> {
   if (!env.isSupabaseConfigured) {
     return;
@@ -95,6 +97,7 @@ export async function recordLumiEvent({
         ),
         latency_ms: latencyMs,
         sanitized_error_class: sanitizedErrorClass,
+        output_token_count: outputTokenCount,
       });
   } catch {
     // Observability must never prevent the public chat route from responding.

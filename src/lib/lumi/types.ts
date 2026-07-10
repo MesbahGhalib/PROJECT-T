@@ -37,4 +37,5 @@ export type LumiChatErrorCode =
   | "invalid_request"
   | "sensitive_data"
   | "unsafe_request"
-  | "lumi_setup_pending";
+  | "lumi_setup_pending"
+  | "lumi_unavailable";

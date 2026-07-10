@@ -43,7 +43,7 @@ const approvedBases: Record<
 };
 
 export function getLumiCredential(key: LumiCredentialKey) {
-  return env[key];
+  return process.env[key]?.trim() || env[key];
 }
 
 export function isApprovedLumiBaseUrl({
@@ -64,6 +64,12 @@ export function isApprovedLumiBaseUrl({
   }
 
   return approvedBases[providerKind] === normalized;
+}
+
+function getCompatibleBaseUrlAllowlist() {
+  return env.LUMI_COMPATIBLE_BASE_URL_ALLOWLIST.split(",")
+    .map((value) => value.trim())
+    .filter(Boolean);
 }
 
 export async function getDefaultLumiModelProfile(): Promise<LumiModelProfile | null> {
@@ -94,6 +100,7 @@ export async function getDefaultLumiModelProfile(): Promise<LumiModelProfile | n
     !isApprovedLumiBaseUrl({
       providerKind: profile.provider_kind,
       baseUrl: profile.base_url,
+      compatibleAllowlist: getCompatibleBaseUrlAllowlist(),
     })
   ) {
     return null;

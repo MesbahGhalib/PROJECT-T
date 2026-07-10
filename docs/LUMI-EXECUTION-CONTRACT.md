@@ -179,6 +179,7 @@ generic proxy to arbitrary hosts.
 | `LUMI_NVIDIA_API_KEY`        | NVIDIA profile enabled       | Vercel/Supabase secret store only; never `NEXT_PUBLIC_`.              |
 | `LUMI_OPENROUTER_API_KEY`    | OpenRouter profile enabled   | Vercel/Supabase secret store only; never `NEXT_PUBLIC_`.              |
 | `LUMI_COMPATIBLE_API_KEY`    | Compatible profile enabled   | Vercel/Supabase secret store only; never `NEXT_PUBLIC_`.              |
+| `LUMI_COMPATIBLE_BASE_URL_ALLOWLIST` | Compatible profile enabled | Comma-separated HTTPS base URLs, owner-reviewed and server-only. |
 | `LUMI_N8N_WEBHOOK_BASE_URL`  | Async Lumi workflows enabled | Server-only and separate from public requests.                        |
 | `LUMI_N8N_WEBHOOK_SECRET`    | Async Lumi workflows enabled | Dedicated HMAC secret; do not reuse `N8N_WEBHOOK_SECRET`.             |
 | `LUMI_CHAT_RETENTION_DAYS`   | Persistence enabled          | Validated integer with documented deletion job.                       |
