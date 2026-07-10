@@ -5,6 +5,9 @@ const mocks = vi.hoisted(() => ({
   from: vi.fn(),
   dispatch: vi.fn(),
   createEvent: vi.fn(),
+  notifyWaitlist: vi.fn(),
+  notifyDemoRequest: vi.fn(),
+  notifyContact: vi.fn(),
 }));
 
 vi.mock("@/lib/env", () => ({ env: { isSupabaseConfigured: true } }));
@@ -22,6 +25,11 @@ vi.mock("@/lib/automation/events", () => ({
 }));
 vi.mock("@/lib/automation/dispatcher", () => ({
   dispatchAutomationEvent: mocks.dispatch,
+}));
+vi.mock("@/lib/forms/email-notifications", () => ({
+  notifyWaitlistSubmission: mocks.notifyWaitlist,
+  notifyDemoRequestSubmission: mocks.notifyDemoRequest,
+  notifyContactSubmission: mocks.notifyContact,
 }));
 
 import {
@@ -44,6 +52,9 @@ describe("form submission persistence", () => {
     mocks.assess.mockResolvedValue({ ok: true, fingerprint: "fingerprint" });
     mocks.createEvent.mockImplementation((input) => ({ ...input }));
     mocks.dispatch.mockResolvedValue({ status: "sent" });
+    mocks.notifyWaitlist.mockResolvedValue(undefined);
+    mocks.notifyDemoRequest.mockResolvedValue(undefined);
+    mocks.notifyContact.mockResolvedValue(undefined);
   });
 
   it("inserts waitlist records through the service client", async () => {
@@ -71,6 +82,12 @@ describe("form submission persistence", () => {
         sourceId: "waitlist-id",
       }),
     );
+    expect(mocks.notifyWaitlist).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: "waitlist-id",
+        values: expect.objectContaining({ email: "test@example.com" }),
+      }),
+    );
     expect(mocks.dispatch).toHaveBeenCalled();
   });
 
@@ -87,6 +104,12 @@ describe("form submission persistence", () => {
       }),
     ).resolves.toMatchObject({ success: true });
     expect(mocks.from).toHaveBeenCalledWith("demo_requests");
+    expect(mocks.notifyDemoRequest).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: "record-id",
+        values: expect.objectContaining({ email: "test@example.com" }),
+      }),
+    );
 
     mockInsert({ data: { id: "contact-id" }, error: null });
     await expect(
@@ -100,6 +123,12 @@ describe("form submission persistence", () => {
       }),
     ).resolves.toMatchObject({ success: true });
     expect(mocks.from).toHaveBeenCalledWith("contact_messages");
+    expect(mocks.notifyContact).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: "contact-id",
+        values: expect.objectContaining({ email: "test@example.com" }),
+      }),
+    );
     expect(mocks.createEvent).toHaveBeenCalledWith(
       expect.objectContaining({ eventType: "contact_message.created" }),
     );
@@ -117,6 +146,22 @@ describe("form submission persistence", () => {
         honeypot: "",
       }),
     ).resolves.toEqual({ success: true, id: null, duplicate: true });
+  });
+
+  it("keeps submission success when email notification fails", async () => {
+    mockInsert({ data: { id: "contact-id" }, error: null });
+    mocks.notifyContact.mockRejectedValue(new Error("email unavailable"));
+
+    await expect(
+      createContactSubmission({
+        name: "Test User",
+        email: "test@example.com",
+        subject: "Product question",
+        message: "Please share more details.",
+        consent: true,
+        honeypot: "",
+      }),
+    ).resolves.toEqual({ success: true, id: "contact-id", duplicate: false });
   });
 
   it("keeps submission success when automation dispatch fails", async () => {

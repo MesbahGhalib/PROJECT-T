@@ -1,11 +1,10 @@
 import Link from "next/link";
-import Image from "next/image";
 import { ArrowRight, Mail, ShieldCheck } from "lucide-react";
 
 import { publicCompanyProfile } from "@/config/company";
 import { primaryCta, type NavItem } from "@/config/navigation";
-import { visualAssets } from "@/config/visual-assets";
 import { Button } from "@/components/ui/button";
+import { Logo } from "@/components/layout/logo";
 
 const footerGroups: Array<{ title: string; items: NavItem[] }> = [
   {
@@ -44,15 +43,7 @@ export function SiteFooter() {
       <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-[1.1fr_1.4fr]">
           <div className="max-w-xl space-y-6">
-            <Image
-              src={visualAssets.premiumLogo.src}
-              alt={visualAssets.premiumLogo.alt}
-              width={visualAssets.premiumLogo.width}
-              height={visualAssets.premiumLogo.height}
-              sizes="220px"
-              loading="eager"
-              className="h-14 w-auto rounded-2xl bg-white px-3 py-2 shadow-sm ring-1 ring-slate-200"
-            />
+            <Logo className="px-0" />
             <div className="space-y-3">
               <p className="text-foreground text-lg font-semibold">
                 AI front desk automation for service businesses.

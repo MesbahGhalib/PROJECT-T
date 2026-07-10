@@ -4,6 +4,11 @@ import { getCurrentOrganizationId } from "@/lib/auth/organization";
 import { dispatchAutomationEvent } from "@/lib/automation/dispatcher";
 import { createAutomationEvent } from "@/lib/automation/events";
 import { env } from "@/lib/env";
+import {
+  notifyContactSubmission,
+  notifyDemoRequestSubmission,
+  notifyWaitlistSubmission,
+} from "@/lib/forms/email-notifications";
 import { assessFormSubmission } from "@/lib/forms/protection";
 import { createServiceClient } from "@/lib/supabase";
 import type {
@@ -78,6 +83,16 @@ export async function createWaitlistSubmission(
   }
 
   try {
+    await notifyWaitlistSubmission({
+      id: data.id,
+      values,
+      organizationId,
+    });
+  } catch {
+    // Email notification is non-blocking; the Supabase record is the source of truth.
+  }
+
+  try {
     await dispatchAutomationEvent(
       createAutomationEvent({
         eventType: "waitlist.created",
@@ -140,6 +155,16 @@ export async function createDemoRequestSubmission(
   }
 
   try {
+    await notifyDemoRequestSubmission({
+      id: data.id,
+      values,
+      organizationId,
+    });
+  } catch {
+    // Email notification is non-blocking; the Supabase record is the source of truth.
+  }
+
+  try {
     await dispatchAutomationEvent(
       createAutomationEvent({
         eventType: "demo_request.created",
@@ -192,6 +217,16 @@ export async function createContactSubmission(
   }
   if (error || !data) {
     return { success: false, code: "temporary_error" };
+  }
+
+  try {
+    await notifyContactSubmission({
+      id: data.id,
+      values,
+      organizationId,
+    });
+  } catch {
+    // Email notification is non-blocking; the Supabase record is the source of truth.
   }
 
   try {
