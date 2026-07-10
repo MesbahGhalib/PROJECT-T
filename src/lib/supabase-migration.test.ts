@@ -62,6 +62,12 @@ const lumiNvidiaProfileMigration = readFileSync(
   ),
   "utf8",
 );
+const lumiNemotronProfileMigration = readFileSync(
+  resolve(
+    "supabase/migrations/20260710130000_seed_lumi_nemotron_3_profile.sql",
+  ),
+  "utf8",
+);
 
 const requiredTables = [
   "waitlist",
@@ -396,6 +402,17 @@ describe("Supabase migrations", () => {
     expect(lumiNvidiaProfileMigration).toContain("FALSE,");
     expect(lumiNvidiaProfileMigration).not.toContain(
       "INSERT INTO public.vault",
+    );
+  });
+
+  it("seeds the requested Nemotron profile disabled and non-default", () => {
+    expect(lumiNemotronProfileMigration).toContain(
+      "'nvidia/nemotron-3-super-120b-a12b'",
+    );
+    expect(lumiNemotronProfileMigration).toContain("'LUMI_NVIDIA_API_KEY'");
+    expect(lumiNemotronProfileMigration).toContain("FALSE,");
+    expect(lumiNemotronProfileMigration).toContain(
+      "ON CONFLICT (slug) DO NOTHING",
     );
   });
 });

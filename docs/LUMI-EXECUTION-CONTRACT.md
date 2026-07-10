@@ -104,6 +104,13 @@ The provider gateway must support these fixed provider kinds:
 | `openrouter`        | `https://openrouter.ai/api/v1`        | `/chat/completions` | `LUMI_OPENROUTER_API_KEY` |
 | `openai_compatible` | Platform-owner allowlist only         | `/chat/completions` | `LUMI_COMPATIBLE_API_KEY` |
 
+Initial disabled NVIDIA profiles:
+
+1. `meta/llama-3.1-8b-instruct` for lower-latency development evaluation.
+2. `nvidia/nemotron-3-super-120b-a12b` as the requested higher-capability
+   alternative. It must pass the same timeout, quota, privacy, and answer-quality
+   checks before it can become the default.
+
 NVIDIA NIM and OpenRouter both provide OpenAI-compatible chat-completions
 interfaces, but model identifiers, rate limits, supported parameters, routing,
 privacy handling, and availability differ. The adapter must normalize only the

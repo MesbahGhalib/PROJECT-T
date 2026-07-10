@@ -343,6 +343,9 @@ Status values:
   - Added and applied migration 20260710120000 with a disabled NVIDIA NIM
     development profile using the reviewed OpenAI-compatible endpoint and
     model identifier. It contains no credential and is not default.
+  - Added and applied migration 20260710130000 with the requested
+    `nvidia/nemotron-3-super-120b-a12b` profile. It is also disabled,
+    non-default, and has no stored credential.
   - Full quality gate passed: 39 files, 147 tests, lint, formatting, secret
     scan, and production build.
 - Scope:
