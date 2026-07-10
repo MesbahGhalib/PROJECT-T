@@ -6,7 +6,12 @@ import { headers } from "next/headers";
 import { env } from "@/lib/env";
 import { createServiceClient } from "@/lib/supabase";
 
-export const FORM_KINDS = ["waitlist", "demo-request", "contact"] as const;
+export const FORM_KINDS = [
+  "waitlist",
+  "demo-request",
+  "contact",
+  "lumi-chat",
+] as const;
 
 export type FormKind = (typeof FORM_KINDS)[number];
 
@@ -35,6 +40,7 @@ interface LocalRateLimitEntry {
 
 const RATE_LIMIT_WINDOW_SECONDS = 10 * 60;
 const RATE_LIMIT_MAX_REQUESTS = 5;
+const LUMI_RATE_LIMIT_MAX_REQUESTS = 3;
 
 const developmentRateLimits = new Map<string, LocalRateLimitEntry>();
 
@@ -94,7 +100,7 @@ function getClientAddress(requestHeaders: Headers) {
   );
 }
 
-function consumeDevelopmentRateLimit(key: string) {
+function consumeDevelopmentRateLimit(key: string, maxRequests: number) {
   const now = Date.now();
   const current = developmentRateLimits.get(key);
 
@@ -106,7 +112,7 @@ function consumeDevelopmentRateLimit(key: string) {
     return true;
   }
 
-  if (current.count >= RATE_LIMIT_MAX_REQUESTS) {
+  if (current.count >= maxRequests) {
     return false;
   }
 
@@ -115,10 +121,14 @@ function consumeDevelopmentRateLimit(key: string) {
 }
 
 async function consumeRateLimit(kind: FormKind, addressHash: string) {
+  const maxRequests =
+    kind === "lumi-chat"
+      ? LUMI_RATE_LIMIT_MAX_REQUESTS
+      : RATE_LIMIT_MAX_REQUESTS;
   const key = `${kind}:${addressHash}`;
 
   if (!env.isSupabaseConfigured) {
-    return consumeDevelopmentRateLimit(key);
+    return consumeDevelopmentRateLimit(key, maxRequests);
   }
 
   const supabase = createServiceClient();
@@ -126,7 +136,7 @@ async function consumeRateLimit(kind: FormKind, addressHash: string) {
     p_key_hash: addressHash,
     p_form_kind: kind,
     p_window_seconds: RATE_LIMIT_WINDOW_SECONDS,
-    p_max_requests: RATE_LIMIT_MAX_REQUESTS,
+    p_max_requests: maxRequests,
   });
 
   if (error) {

@@ -1,9 +1,14 @@
 import { NextResponse } from "next/server";
 
+import { assessFormSubmission } from "@/lib/forms/protection";
 import {
   getLumiInputRejection,
   getLumiSafeErrorMessage,
 } from "@/lib/lumi/guardrails";
+import {
+  getDefaultLumiModelProfile,
+  getLumiCredential,
+} from "@/lib/lumi/profiles";
 import { lumiChatRequestSchema } from "@/lib/lumi/types";
 import { env } from "@/lib/env";
 
@@ -81,6 +86,32 @@ export async function POST(request: Request) {
       { code: rejection, message: getLumiSafeErrorMessage(rejection) },
       { status: 400, headers: { "cache-control": "no-store" } },
     );
+  }
+
+  const protection = await assessFormSubmission({
+    kind: "lumi-chat",
+    normalizedValues: [parsed.data.message, parsed.data.pageContext ?? ""],
+    turnstileToken: parsed.data.turnstileToken,
+  });
+
+  if (!protection.ok) {
+    const code =
+      protection.reason === "invalid_request"
+        ? "invalid_request"
+        : "lumi_setup_pending";
+
+    return NextResponse.json(
+      { code, message: getLumiSafeErrorMessage(code) },
+      {
+        status: protection.reason === "rate_limited" ? 429 : 400,
+        headers: { "cache-control": "no-store" },
+      },
+    );
+  }
+
+  const profile = await getDefaultLumiModelProfile();
+  if (!profile || !getLumiCredential(profile.credential_key)) {
+    return unavailable("lumi_setup_pending");
   }
 
   return unavailable("lumi_setup_pending");
