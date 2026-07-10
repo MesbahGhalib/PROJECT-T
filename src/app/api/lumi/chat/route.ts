@@ -9,6 +9,12 @@ import {
   getDefaultLumiModelProfile,
   getLumiCredential,
 } from "@/lib/lumi/profiles";
+import {
+  LUMI_SESSION_COOKIE,
+  LUMI_SESSION_TTL_SECONDS,
+  provisionLumiSession,
+  recordLumiEvent,
+} from "@/lib/lumi/telemetry";
 import { lumiChatRequestSchema } from "@/lib/lumi/types";
 import { env } from "@/lib/env";
 
@@ -50,6 +56,31 @@ function unavailable(code: "lumi_disabled" | "lumi_setup_pending") {
   );
 }
 
+function attachSessionCookie(response: NextResponse, sessionId: string | null) {
+  if (sessionId) {
+    response.cookies.set(LUMI_SESSION_COOKIE, sessionId, {
+      httpOnly: true,
+      maxAge: LUMI_SESSION_TTL_SECONDS,
+      path: "/",
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+    });
+  }
+
+  return response;
+}
+
+function getRequestCookie(request: Request, name: string) {
+  const prefix = name + "=";
+  const match = request.headers
+    .get("cookie")
+    ?.split(";")
+    .map((value) => value.trim())
+    .find((value) => value.startsWith(prefix));
+
+  return match ? decodeURIComponent(match.slice(prefix.length)) : undefined;
+}
+
 export async function POST(request: Request) {
   if (!env.isLumiEnabled) {
     return unavailable("lumi_disabled");
@@ -69,7 +100,20 @@ export async function POST(request: Request) {
     );
   }
 
-  const parsed = lumiChatRequestSchema.safeParse(await request.json());
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json(
+      {
+        code: "invalid_request",
+        message: getLumiSafeErrorMessage("invalid_request"),
+      },
+      { status: 400, headers: { "cache-control": "no-store" } },
+    );
+  }
+
+  const parsed = lumiChatRequestSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
       {
@@ -82,6 +126,12 @@ export async function POST(request: Request) {
 
   const rejection = getLumiInputRejection(parsed.data.message);
   if (rejection) {
+    void recordLumiEvent({
+      status: "rejected",
+      inputCharacterCount: parsed.data.message.length,
+      sanitizedErrorClass: rejection,
+    });
+
     return NextResponse.json(
       { code: rejection, message: getLumiSafeErrorMessage(rejection) },
       { status: 400, headers: { "cache-control": "no-store" } },
@@ -111,8 +161,28 @@ export async function POST(request: Request) {
 
   const profile = await getDefaultLumiModelProfile();
   if (!profile || !getLumiCredential(profile.credential_key)) {
-    return unavailable("lumi_setup_pending");
+    const sessionId = await provisionLumiSession(
+      getRequestCookie(request, LUMI_SESSION_COOKIE),
+    );
+    void recordLumiEvent({
+      sessionId,
+      profile,
+      status: "setup_pending",
+      inputCharacterCount: parsed.data.message.length,
+    });
+
+    return attachSessionCookie(unavailable("lumi_setup_pending"), sessionId);
   }
 
-  return unavailable("lumi_setup_pending");
+  const sessionId = await provisionLumiSession(
+    getRequestCookie(request, LUMI_SESSION_COOKIE),
+  );
+  void recordLumiEvent({
+    sessionId,
+    profile,
+    status: "setup_pending",
+    inputCharacterCount: parsed.data.message.length,
+  });
+
+  return attachSessionCookie(unavailable("lumi_setup_pending"), sessionId);
 }

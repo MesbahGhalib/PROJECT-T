@@ -302,6 +302,10 @@ Status values:
   - Disabled-by-default Lumi environment configuration and secret-scan coverage.
   - Server-only request schemas, sensitive-data/prompt-injection guardrails,
     and provider base-URL allowlist.
+  - Reviewed, code-owned public knowledge registry with route-aware retrieval
+    and citation metadata. It does not use private CRM or customer data.
+  - Short-lived, HTTP-only anonymous session handling and best-effort redacted
+    telemetry. Raw prompts and model responses remain unpersisted.
   - Backward-safe Supabase migration with service-role-only RLS and no raw
     chat-message table.
   - Safe same-origin API route that fails closed while disabled and makes no
