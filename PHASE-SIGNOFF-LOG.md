@@ -259,3 +259,20 @@ Status values:
   - Provider credentials, privacy/routing controls, hosted n8n, and production
     quotas are external W3/W6/W7 activation requirements.
 - Decision: PASS (proceed to Lumi W1)
+
+### Lumi W1 - Architecture, Data, And Interface Design
+
+- Status: PASS
+- Evidence:
+  - docs/LUMI-W1-ARCHITECTURE-DATA-DESIGN.md
+  - Existing event envelope and signing modules reviewed.
+  - Existing rate-limit and Supabase RLS patterns reviewed.
+- Decisions:
+  - Initial implementation stores no raw chat-message table.
+  - New Lumi tables are service-role-only with RLS and explicit expiry.
+  - The chat route owns provider calls; n8n receives only redacted async events.
+  - A dedicated Lumi n8n secret and URL are required.
+- Risks:
+  - The real model profile, provider privacy configuration, and quota cannot be
+    validated until W2/W3 setup.
+- Decision: PASS (proceed to Lumi W2)
