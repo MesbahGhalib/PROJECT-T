@@ -38,5 +38,5 @@ export const footerNavItems: NavItem[] = [
 
 export const primaryCta = {
   label: "Request Early Access",
-  href: "/beta",
+  href: "/beta#early-access-form",
 };

@@ -67,7 +67,7 @@ export default function Home() {
           </div>
           <div className="flex flex-col gap-3 sm:flex-row">
             <Button asChild size="lg">
-              <Link href="/beta">
+              <Link href="/beta#early-access-form">
                 Request Early Access
                 <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
@@ -413,7 +413,7 @@ export default function Home() {
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Button asChild size="lg">
-              <Link href="/beta">Request Early Access</Link>
+              <Link href="/beta#early-access-form">Request Early Access</Link>
             </Button>
             <Button asChild size="lg" variant="secondary">
               <Link href="/pricing">See pricing</Link>

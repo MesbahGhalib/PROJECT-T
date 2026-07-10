@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useCallback, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 
 import { submitDemoRequest } from "@/app/actions";
 import { TurnstileField } from "@/components/forms/turnstile-field";
@@ -19,6 +19,10 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { publicCompanyProfile } from "@/config/company";
 import { demoRequestSchema, type DemoRequestInput } from "@/lib/validations";
+
+const isTurnstileRequired =
+  process.env.NODE_ENV === "production" ||
+  Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
 
 function createDemoRequestMailtoHref(input: DemoRequestInput) {
   const subject = encodeURIComponent("[WebMayestro] Demo request");
@@ -52,6 +56,7 @@ export function DemoRequestForm() {
   const {
     register,
     handleSubmit,
+    control,
     reset,
     setValue,
     formState: { errors },
@@ -69,10 +74,16 @@ export function DemoRequestForm() {
       turnstileToken: "",
     },
   });
+  const turnstileToken = useWatch({ control, name: "turnstileToken" });
+  const submitDisabled =
+    state === "submitting" || (isTurnstileRequired && !turnstileToken);
 
   const handleTurnstileToken = useCallback(
     (token: string) =>
-      setValue("turnstileToken", token, { shouldValidate: true }),
+      setValue("turnstileToken", token, {
+        shouldDirty: true,
+        shouldValidate: true,
+      }),
     [setValue],
   );
 
@@ -80,6 +91,12 @@ export function DemoRequestForm() {
     setState("submitting");
     setServerMessage(null);
     setFallbackMailtoHref(null);
+    if (isTurnstileRequired && !input.turnstileToken) {
+      setState("error");
+      setServerMessage("Complete the Cloudflare verification and try again.");
+      setFallbackMailtoHref(createDemoRequestMailtoHref(input));
+      return;
+    }
 
     try {
       const result = await submitDemoRequest(input);
@@ -144,6 +161,7 @@ export function DemoRequestForm() {
                 {...register("honeypot")}
               />
             </div>
+            <input type="hidden" {...register("turnstileToken")} />
 
             <div className="grid gap-5 sm:grid-cols-2">
               <div className="space-y-2">
@@ -258,6 +276,11 @@ export function DemoRequestForm() {
               action="demo-request"
               onTokenChange={handleTurnstileToken}
             />
+            {isTurnstileRequired && !turnstileToken ? (
+              <p className="text-muted-foreground text-sm" role="status">
+                Complete the Cloudflare verification before submitting.
+              </p>
+            ) : null}
 
             {state === "error" ? (
               <div
@@ -282,7 +305,7 @@ export function DemoRequestForm() {
             ) : null}
 
             <div className="flex justify-end">
-              <Button type="submit" disabled={state === "submitting"}>
+              <Button type="submit" disabled={submitDisabled}>
                 {state === "submitting" ? "Submitting..." : "Request demo"}
               </Button>
             </div>

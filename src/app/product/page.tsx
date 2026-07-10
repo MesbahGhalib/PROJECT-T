@@ -44,7 +44,7 @@ export default function ProductPage() {
           </div>
           <div className="flex flex-col gap-3 sm:flex-row">
             <Button asChild size="lg">
-              <Link href="/contact">
+              <Link href="/beta#early-access-form">
                 Request Early Access
                 <ArrowRight className="size-4" aria-hidden="true" />
               </Link>

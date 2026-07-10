@@ -82,7 +82,7 @@ export default function PricingPage() {
         </div>
         <div className="mt-8">
           <Button asChild size="lg">
-            <Link href="/contact">Request Early Access</Link>
+            <Link href="/beta#early-access-form">Request Early Access</Link>
           </Button>
         </div>
       </section>

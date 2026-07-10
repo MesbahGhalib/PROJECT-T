@@ -49,7 +49,7 @@ export default function BetaPage() {
             </p>
             <div className="mt-6">
               <Button asChild>
-                <Link href="/contact">Request Early Access</Link>
+                <Link href="#early-access-form">Request Early Access</Link>
               </Button>
             </div>
           </article>
@@ -79,8 +79,10 @@ export default function BetaPage() {
             <li>• Demo uses sample data</li>
           </ul>
         </div>
-        <div className="mt-10 flex justify-center" id="early-access-form">
-          <WaitlistForm />
+        <div id="early-access-form" className="-mt-24 pt-24">
+          <div className="mt-10 flex justify-center">
+            <WaitlistForm />
+          </div>
         </div>
       </section>
     </div>

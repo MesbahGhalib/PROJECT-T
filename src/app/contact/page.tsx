@@ -37,7 +37,7 @@ export default function ContactPage() {
               <Link href="/demo">Request Demo</Link>
             </Button>
             <Button asChild variant="secondary" size="lg">
-              <Link href="/beta">Join Early Access</Link>
+              <Link href="/beta#early-access-form">Join Early Access</Link>
             </Button>
           </div>
         </div>

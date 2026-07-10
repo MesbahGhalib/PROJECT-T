@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Menu } from "lucide-react";
+import { useState } from "react";
 
 import { primaryCta, type NavItem } from "@/config/navigation";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
@@ -17,8 +18,10 @@ import {
 import { Separator } from "@/components/ui/separator";
 
 export function MobileNav({ items }: { items: NavItem[] }) {
+  const [open, setOpen] = useState(false);
+
   return (
-    <Sheet>
+    <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
         <Button
           size="icon"
@@ -29,11 +32,11 @@ export function MobileNav({ items }: { items: NavItem[] }) {
           <Menu className="size-4" aria-hidden="true" />
         </Button>
       </SheetTrigger>
-      <SheetContent>
+      <SheetContent className="w-[min(88vw,24rem)] p-5 sm:p-6">
         <SheetHeader>
-          <SheetTitle>Navigate WebMayestro</SheetTitle>
+          <SheetTitle>WebMayestro</SheetTitle>
           <SheetDescription>
-            Product-first navigation for the current foundation build.
+            AI front desk automation for service businesses.
           </SheetDescription>
         </SheetHeader>
         <Separator className="my-6" />
@@ -43,15 +46,19 @@ export function MobileNav({ items }: { items: NavItem[] }) {
               key={item.label}
               asChild
               variant="ghost"
-              className="justify-start rounded-2xl px-3 text-base"
+              className="h-12 justify-start rounded-xl px-3 text-base"
             >
-              <Link href={item.href}>{item.label}</Link>
+              <Link href={item.href} onClick={() => setOpen(false)}>
+                {item.label}
+              </Link>
             </Button>
           ))}
         </nav>
-        <div className="mt-6 flex items-center justify-between gap-3">
+        <div className="border-border/70 mt-6 flex items-center justify-between gap-3 border-t pt-5">
           <Button asChild className="flex-1">
-            <Link href={primaryCta.href}>{primaryCta.label}</Link>
+            <Link href={primaryCta.href} onClick={() => setOpen(false)}>
+              {primaryCta.label}
+            </Link>
           </Button>
           <ThemeToggle />
         </div>

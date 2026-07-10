@@ -11,6 +11,7 @@ interface TurnstileApi {
     options: {
       sitekey: string;
       action: FormKind;
+      theme?: "auto" | "light" | "dark";
       callback: (token: string) => void;
       "expired-callback": () => void;
       "error-callback": () => void;
@@ -49,6 +50,7 @@ export function TurnstileField({
     const widgetId = window.turnstile.render(containerRef.current, {
       sitekey: siteKey,
       action,
+      theme: "auto",
       callback: onTokenChange,
       "expired-callback": () => onTokenChange(""),
       "error-callback": () => onTokenChange(""),
@@ -68,14 +70,18 @@ export function TurnstileField({
   }
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-2 overflow-hidden">
       <Script
         id="cloudflare-turnstile"
         src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
         strategy="afterInteractive"
         onReady={() => setScriptReady(true)}
       />
-      <div ref={containerRef} aria-label="Spam protection check" />
+      <div
+        ref={containerRef}
+        className="min-h-[65px] max-w-full overflow-hidden"
+        aria-label="Spam protection check"
+      />
       <p className="text-muted-foreground text-xs">
         This spam check is provided by Cloudflare Turnstile.
       </p>

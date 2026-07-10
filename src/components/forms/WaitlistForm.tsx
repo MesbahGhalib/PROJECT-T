@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { waitlistSchema, type WaitlistInput } from "@/lib/validations";
 import { Button } from "@/components/ui/button";
@@ -20,6 +20,10 @@ import {
 import { submitWaitlist } from "@/app/actions";
 import { TurnstileField } from "@/components/forms/turnstile-field";
 import { publicCompanyProfile } from "@/config/company";
+
+const isTurnstileRequired =
+  process.env.NODE_ENV === "production" ||
+  Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
 
 function createWaitlistMailtoHref(input: WaitlistInput) {
   const subject = encodeURIComponent("[WebMayestro] Early access request");
@@ -52,6 +56,7 @@ export const WaitlistForm = () => {
   const {
     register,
     handleSubmit,
+    control,
     formState: { errors },
     reset,
     setValue,
@@ -68,10 +73,16 @@ export const WaitlistForm = () => {
       turnstileToken: "",
     },
   });
+  const turnstileToken = useWatch({ control, name: "turnstileToken" });
+  const submitDisabled =
+    state === "submitting" || (isTurnstileRequired && !turnstileToken);
 
   const handleTurnstileToken = useCallback(
     (token: string) =>
-      setValue("turnstileToken", token, { shouldValidate: true }),
+      setValue("turnstileToken", token, {
+        shouldDirty: true,
+        shouldValidate: true,
+      }),
     [setValue],
   );
 
@@ -79,6 +90,12 @@ export const WaitlistForm = () => {
     setState("submitting");
     setServerMessage(null);
     setFallbackMailtoHref(null);
+    if (isTurnstileRequired && !data.turnstileToken) {
+      setState("error");
+      setServerMessage("Complete the Cloudflare verification and try again.");
+      return;
+    }
+
     try {
       const result = await submitWaitlist(data);
       if (result.success) {
@@ -132,6 +149,7 @@ export const WaitlistForm = () => {
                 {...register("honeypot")}
               />
             </div>
+            <input type="hidden" {...register("turnstileToken")} />
 
             <div className="space-y-2">
               <Label htmlFor="name">Name *</Label>
@@ -237,6 +255,11 @@ export const WaitlistForm = () => {
               action="waitlist"
               onTokenChange={handleTurnstileToken}
             />
+            {isTurnstileRequired && !turnstileToken ? (
+              <p className="text-muted-foreground text-sm" role="status">
+                Complete the Cloudflare verification before submitting.
+              </p>
+            ) : null}
 
             {state === "error" && (
               <div className="text-destructive space-y-3 text-sm" role="alert">
@@ -261,11 +284,7 @@ export const WaitlistForm = () => {
       </CardContent>
       {state !== "success" && (
         <CardFooter className="flex justify-end">
-          <Button
-            type="submit"
-            form="waitlist-form"
-            disabled={state === "submitting"}
-          >
+          <Button type="submit" form="waitlist-form" disabled={submitDisabled}>
             {state === "submitting" ? "Submitting..." : "Join Waitlist"}
           </Button>
         </CardFooter>

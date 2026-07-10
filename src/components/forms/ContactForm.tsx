@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useCallback, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 
 import { submitContactMessage } from "@/app/actions";
 import { TurnstileField } from "@/components/forms/turnstile-field";
@@ -22,6 +22,10 @@ import {
   contactMessageSchema,
   type ContactMessageInput,
 } from "@/lib/validations";
+
+const isTurnstileRequired =
+  process.env.NODE_ENV === "production" ||
+  Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
 
 function createContactMailtoHref(input: ContactMessageInput) {
   const subject = encodeURIComponent(`[WebMayestro] ${input.subject}`);
@@ -47,6 +51,7 @@ export function ContactForm() {
   const {
     register,
     handleSubmit,
+    control,
     reset,
     setValue,
     formState: { errors },
@@ -62,10 +67,16 @@ export function ContactForm() {
       turnstileToken: "",
     },
   });
+  const turnstileToken = useWatch({ control, name: "turnstileToken" });
+  const submitDisabled =
+    state === "submitting" || (isTurnstileRequired && !turnstileToken);
 
   const handleTurnstileToken = useCallback(
     (token: string) =>
-      setValue("turnstileToken", token, { shouldValidate: true }),
+      setValue("turnstileToken", token, {
+        shouldDirty: true,
+        shouldValidate: true,
+      }),
     [setValue],
   );
 
@@ -73,6 +84,12 @@ export function ContactForm() {
     setState("submitting");
     setServerError(null);
     setFallbackMailtoHref(null);
+    if (isTurnstileRequired && !data.turnstileToken) {
+      setState("error");
+      setServerError("Complete the Cloudflare verification and try again.");
+      setFallbackMailtoHref(createContactMailtoHref(data));
+      return;
+    }
 
     try {
       const result = await submitContactMessage(data);
@@ -136,6 +153,7 @@ export function ContactForm() {
                 {...register("honeypot")}
               />
             </div>
+            <input type="hidden" {...register("turnstileToken")} />
 
             <div className="grid gap-5 sm:grid-cols-2">
               <div className="space-y-2">
@@ -231,6 +249,11 @@ export function ContactForm() {
               action="contact"
               onTokenChange={handleTurnstileToken}
             />
+            {isTurnstileRequired && !turnstileToken ? (
+              <p className="text-muted-foreground text-sm" role="status">
+                Complete the Cloudflare verification before submitting.
+              </p>
+            ) : null}
 
             {state === "error" ? (
               <div
@@ -255,7 +278,7 @@ export function ContactForm() {
             ) : null}
 
             <div className="flex justify-end">
-              <Button type="submit" disabled={state === "submitting"}>
+              <Button type="submit" disabled={submitDisabled}>
                 {state === "submitting" ? "Sending..." : "Send message"}
               </Button>
             </div>
