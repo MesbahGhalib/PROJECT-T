@@ -7,8 +7,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { env } from "@/lib/env";
 import { createPageMetadata } from "@/lib/metadata";
+
+import { LumiEvaluationForm } from "./evaluation-form";
 
 export const metadata = createPageMetadata({
   title: "Lumi Settings | WebMayestro",
@@ -38,9 +39,7 @@ export default function LumiSettingsPage() {
             <CardDescription>Vercel encrypted Preview secret.</CardDescription>
           </CardHeader>
           <CardContent>
-            <p className="text-sm font-medium">
-              {env.LUMI_NVIDIA_API_KEY ? "Configured" : "Not configured"}
-            </p>
+            <p className="text-sm font-medium">Managed in Vercel</p>
           </CardContent>
         </Card>
         <Card>
@@ -68,6 +67,18 @@ export default function LumiSettingsPage() {
           </CardContent>
         </Card>
       </div>
+      <Card>
+        <CardHeader>
+          <CardTitle>Grounded Preview evaluation</CardTitle>
+          <CardDescription>
+            Runs only for an authenticated app user and only sends approved
+            WebMayestro knowledge to the selected provider.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <LumiEvaluationForm />
+        </CardContent>
+      </Card>
     </section>
   );
 }
