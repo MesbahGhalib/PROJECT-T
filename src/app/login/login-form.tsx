@@ -7,6 +7,7 @@ import {
 import { defaultAuthActionState } from "@/app/login/state";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import Link from "next/link";
 import { useActionState } from "react";
 
 export function LoginForm() {
@@ -43,6 +44,12 @@ export function LoginForm() {
             {signInPending ? "Signing in..." : "Sign in"}
           </Button>
         </form>
+        <Link
+          href="/auth/forgot-password"
+          className="text-muted-foreground mt-4 inline-block text-sm underline underline-offset-4"
+        >
+          Forgot password?
+        </Link>
         {signInState.message ? (
           <p
             className={`mt-3 text-sm ${
