@@ -56,6 +56,12 @@ const lumiFoundationMigration = readFileSync(
   ),
   "utf8",
 );
+const lumiNvidiaProfileMigration = readFileSync(
+  resolve(
+    "supabase/migrations/20260710120000_seed_lumi_nvidia_development_profile.sql",
+  ),
+  "utf8",
+);
 
 const requiredTables = [
   "waitlist",
@@ -376,6 +382,20 @@ describe("Supabase migrations", () => {
     );
     expect(lumiFoundationMigration).toContain(
       "CREATE OR REPLACE FUNCTION public.cleanup_expired_lumi_data",
+    );
+  });
+
+  it("seeds a disabled NVIDIA development profile without a credential", () => {
+    expect(lumiNvidiaProfileMigration).toContain(
+      "INSERT INTO public.lumi_model_profiles",
+    );
+    expect(lumiNvidiaProfileMigration).toContain(
+      "'meta/llama-3.1-8b-instruct'",
+    );
+    expect(lumiNvidiaProfileMigration).toContain("'LUMI_NVIDIA_API_KEY'");
+    expect(lumiNvidiaProfileMigration).toContain("FALSE,");
+    expect(lumiNvidiaProfileMigration).not.toContain(
+      "INSERT INTO public.vault",
     );
   });
 });

@@ -340,6 +340,9 @@ Status values:
     sensitive-data and prompt-injection refusal.
   - Added provider-output rejection for prompt/internal-data disclosure,
     sensitive-data requests, and false autonomous-action claims.
+  - Added and applied migration 20260710120000 with a disabled NVIDIA NIM
+    development profile using the reviewed OpenAI-compatible endpoint and
+    model identifier. It contains no credential and is not default.
   - Full quality gate passed: 39 files, 147 tests, lint, formatting, secret
     scan, and production build.
 - Scope:
