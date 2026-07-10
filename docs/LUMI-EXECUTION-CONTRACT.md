@@ -172,19 +172,19 @@ generic proxy to arbitrary hosts.
 
 ## 5. Required Configuration And Secret Matrix
 
-| Variable                     | Required when                | Server-only rule                                                      |
-| ---------------------------- | ---------------------------- | --------------------------------------------------------------------- |
-| `LUMI_ENABLED`               | Every environment            | Feature flag; production defaults to disabled until release sign-off. |
-| `LUMI_DEFAULT_MODEL_PROFILE` | Chat is enabled              | Must reference an enabled approved profile.                           |
-| `LUMI_NVIDIA_API_KEY`        | NVIDIA profile enabled       | Vercel/Supabase secret store only; never `NEXT_PUBLIC_`.              |
-| `LUMI_OPENROUTER_API_KEY`    | OpenRouter profile enabled   | Vercel/Supabase secret store only; never `NEXT_PUBLIC_`.              |
-| `LUMI_COMPATIBLE_API_KEY`    | Compatible profile enabled   | Vercel/Supabase secret store only; never `NEXT_PUBLIC_`.              |
-| `LUMI_COMPATIBLE_BASE_URL_ALLOWLIST` | Compatible profile enabled | Comma-separated HTTPS base URLs, owner-reviewed and server-only. |
-| `LUMI_N8N_WEBHOOK_BASE_URL`  | Async Lumi workflows enabled | Server-only and separate from public requests.                        |
-| `LUMI_N8N_WEBHOOK_SECRET`    | Async Lumi workflows enabled | Dedicated HMAC secret; do not reuse `N8N_WEBHOOK_SECRET`.             |
-| `LUMI_CHAT_RETENTION_DAYS`   | Persistence enabled          | Validated integer with documented deletion job.                       |
-| `LUMI_MAX_MESSAGE_CHARS`     | Every environment            | Validated server-side upper bound.                                    |
-| `LUMI_MAX_HISTORY_TURNS`     | Every environment            | Limits context sent to providers.                                     |
+| Variable                             | Required when                | Server-only rule                                                      |
+| ------------------------------------ | ---------------------------- | --------------------------------------------------------------------- |
+| `LUMI_ENABLED`                       | Every environment            | Feature flag; production defaults to disabled until release sign-off. |
+| `LUMI_DEFAULT_MODEL_PROFILE`         | Chat is enabled              | Must reference an enabled approved profile.                           |
+| `LUMI_NVIDIA_API_KEY`                | NVIDIA profile enabled       | Vercel/Supabase secret store only; never `NEXT_PUBLIC_`.              |
+| `LUMI_OPENROUTER_API_KEY`            | OpenRouter profile enabled   | Vercel/Supabase secret store only; never `NEXT_PUBLIC_`.              |
+| `LUMI_COMPATIBLE_API_KEY`            | Compatible profile enabled   | Vercel/Supabase secret store only; never `NEXT_PUBLIC_`.              |
+| `LUMI_COMPATIBLE_BASE_URL_ALLOWLIST` | Compatible profile enabled   | Comma-separated HTTPS base URLs, owner-reviewed and server-only.      |
+| `LUMI_N8N_WEBHOOK_BASE_URL`          | Async Lumi workflows enabled | Server-only and separate from public requests.                        |
+| `LUMI_N8N_WEBHOOK_SECRET`            | Async Lumi workflows enabled | Dedicated HMAC secret; do not reuse `N8N_WEBHOOK_SECRET`.             |
+| `LUMI_CHAT_RETENTION_DAYS`           | Persistence enabled          | Validated integer with documented deletion job.                       |
+| `LUMI_MAX_MESSAGE_CHARS`             | Every environment            | Validated server-side upper bound.                                    |
+| `LUMI_MAX_HISTORY_TURNS`             | Every environment            | Limits context sent to providers.                                     |
 
 No real key may be pasted into chat, committed to Git, stored in a migration,
 included in screenshots, or added to `.env.example`. Use provider dashboards or

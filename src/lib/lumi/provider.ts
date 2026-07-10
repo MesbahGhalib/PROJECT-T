@@ -6,6 +6,7 @@ const maxResponseCharacters = 4_000;
 
 export type LumiProviderFailure =
   | "provider_timeout"
+  | "provider_request_aborted"
   | "provider_rate_limited"
   | "provider_unavailable"
   | "provider_invalid_response";
@@ -69,10 +70,12 @@ export async function requestLumiCompletion({
   profile,
   message,
   knowledgeContext,
+  requestSignal,
 }: {
   profile: LumiModelProfile;
   message: string;
   knowledgeContext: string;
+  requestSignal?: AbortSignal;
 }): Promise<LumiProviderResult> {
   const credential = getLumiCredential(profile.credential_key);
   if (!credential) {
@@ -85,6 +88,10 @@ export async function requestLumiCompletion({
     () => controller.abort(),
     profile.request_timeout_ms,
   );
+  const abortForDisconnectedClient = () => controller.abort();
+  requestSignal?.addEventListener("abort", abortForDisconnectedClient, {
+    once: true,
+  });
 
   try {
     const response = await fetch(endpoint, {
@@ -128,12 +135,14 @@ export async function requestLumiCompletion({
   } catch (error) {
     return {
       ok: false,
-      errorClass:
-        error instanceof Error && error.name === "AbortError"
+      errorClass: requestSignal?.aborted
+        ? "provider_request_aborted"
+        : error instanceof Error && error.name === "AbortError"
           ? "provider_timeout"
           : "provider_unavailable",
     };
   } finally {
     clearTimeout(timeout);
+    requestSignal?.removeEventListener("abort", abortForDisconnectedClient);
   }
 }

@@ -83,4 +83,34 @@ describe("Lumi provider adapter", () => {
       }),
     ).resolves.toEqual({ ok: false, errorClass: "provider_rate_limited" });
   });
+
+  it("cancels the provider request when the browser disconnects", async () => {
+    process.env.LUMI_NVIDIA_API_KEY = "test-provider-key";
+    const clientAbort = new AbortController();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((_, options: RequestInit) => {
+        return new Promise<Response>((_, reject) => {
+          options.signal?.addEventListener(
+            "abort",
+            () => reject(new DOMException("Aborted", "AbortError")),
+            { once: true },
+          );
+        });
+      }),
+    );
+
+    const completion = requestLumiCompletion({
+      profile,
+      message: "What does WebMayestro do?",
+      knowledgeContext: "[product] Reviewed public product fact.",
+      requestSignal: clientAbort.signal,
+    });
+    clientAbort.abort();
+
+    await expect(completion).resolves.toEqual({
+      ok: false,
+      errorClass: "provider_request_aborted",
+    });
+  });
 });

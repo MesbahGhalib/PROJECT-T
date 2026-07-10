@@ -16,6 +16,7 @@ import {
   resolveLumiKnowledge,
 } from "@/lib/lumi/knowledge";
 import { requestLumiCompletion } from "@/lib/lumi/provider";
+import { createLumiCompletionStream } from "@/lib/lumi/response";
 import {
   LUMI_SESSION_COOKIE,
   LUMI_SESSION_TTL_SECONDS,
@@ -77,6 +78,25 @@ function attachSessionCookie(response: NextResponse, sessionId: string | null) {
   }
 
   return response;
+}
+
+function completionStreamResponse({
+  requestId,
+  answer,
+  citations,
+}: Parameters<typeof createLumiCompletionStream>[0]) {
+  return new NextResponse(
+    createLumiCompletionStream({ requestId, answer, citations }),
+    {
+      status: 200,
+      headers: {
+        "cache-control": "no-store",
+        "content-type": "text/event-stream; charset=utf-8",
+        connection: "keep-alive",
+        "x-accel-buffering": "no",
+      },
+    },
+  );
 }
 
 function getRequestCookie(request: Request, name: string) {
@@ -198,15 +218,12 @@ export async function POST(request: Request) {
     });
 
     return attachSessionCookie(
-      NextResponse.json(
-        {
-          requestId,
-          answer:
-            "I do not have verified details for that yet. I can help with WebMayestro's product, use cases, demo, pricing, security, or contact options.",
-          citations: [],
-        },
-        { status: 200, headers: { "cache-control": "no-store" } },
-      ),
+      completionStreamResponse({
+        requestId,
+        answer:
+          "I do not have verified details for that yet. I can help with WebMayestro's product, use cases, demo, pricing, security, or contact options.",
+        citations: [],
+      }),
       sessionId,
     );
   }
@@ -216,6 +233,7 @@ export async function POST(request: Request) {
     profile,
     message: parsed.data.message,
     knowledgeContext: buildLumiKnowledgeContext(knowledgeDocuments),
+    requestSignal: request.signal,
   });
 
   if (!completion.ok) {
@@ -243,14 +261,11 @@ export async function POST(request: Request) {
   });
 
   return attachSessionCookie(
-    NextResponse.json(
-      {
-        requestId,
-        answer: completion.answer,
-        citations: createLumiCitations(knowledgeDocuments),
-      },
-      { status: 200, headers: { "cache-control": "no-store" } },
-    ),
+    completionStreamResponse({
+      requestId,
+      answer: completion.answer,
+      citations: createLumiCitations(knowledgeDocuments),
+    }),
     sessionId,
   );
 }

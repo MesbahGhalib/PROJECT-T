@@ -297,7 +297,7 @@ Status values:
 
 ### Lumi W3 - Backend And Database Implementation
 
-- Status: IN PROGRESS
+- Status: PASS
 - Completed foundation:
   - Disabled-by-default Lumi environment configuration and secret-scan coverage.
   - Server-only request schemas, sensitive-data/prompt-injection guardrails,
@@ -309,6 +309,8 @@ Status values:
   - A server-only OpenAI-compatible provider adapter for NVIDIA NIM,
     OpenRouter, and reviewed compatible base URLs. It uses a fixed profile,
     timeout, bounded output, and sanitized failure classes.
+  - Server-Sent Events completion response with an opaque request ID and public
+    citations only. Browser disconnects abort the upstream provider request.
   - Backward-safe Supabase migration with service-role-only RLS and no raw
     chat-message table.
   - Safe same-origin API route that fails closed while disabled and makes no
@@ -320,12 +322,23 @@ Status values:
   - supabase/migrations/20260710110000_lumi_grounded_chat_foundation.sql
   - .env.example
   - scripts/security-scan.mjs
-  - Full test suite: 34 files, 131 tests passed.
+  - Full test suite: 38 files, 140 tests passed.
   - Supabase migration 20260710110000 applied and verified against the linked
     remote project.
-- Gate:
-  - Add response-quality, output-safety, and streamed-response interruption
-    coverage required by the execution contract.
+- Decision: PASS (proceed to Lumi W4)
+- Activation restrictions:
   - Apply no production provider profile until its privacy review, server key,
     Turnstile, and Vercel feature flag are configured and separately verified.
-  - Do not wire the public panel until W3 and W4 pass.
+  - Do not wire the public panel until W4 passes.
+
+### Lumi W4 - Knowledge And Answer Quality
+
+- Status: IN PROGRESS
+- Scope:
+  - Evaluate grounded product answers, supported use-case answers, unsupported
+    questions, sensitive-data refusals, and prompt-injection refusals.
+  - Verify all public answer citations resolve to approved WebMayestro routes.
+- Gate:
+  - No product claim is accepted without a reviewed source.
+  - Unsupported questions produce a useful safe fallback rather than an
+    invented claim.
