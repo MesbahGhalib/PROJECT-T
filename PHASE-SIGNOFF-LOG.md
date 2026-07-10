@@ -276,3 +276,21 @@ Status values:
   - The real model profile, provider privacy configuration, and quota cannot be
     validated until W2/W3 setup.
 - Decision: PASS (proceed to Lumi W2)
+
+### Lumi W2 - Security And Operations Review
+
+- Status: PASS
+- Evidence:
+  - docs/LUMI-W2-SECURITY-OPERATIONS-REVIEW.md
+  - Existing Turnstile, keyed digest, sensitive-data guardrail, HMAC, and
+    secret-scan implementations reviewed.
+- Decisions:
+  - Production API is fail-closed and disabled by default.
+  - W3 limits are 1,200 message characters, 400 output tokens, 8-second
+    provider timeout, and 3 requests per 10 minutes.
+  - Provider and n8n secrets are dedicated server-only variables.
+  - Provider fallback is limited to one evaluated alternate profile.
+- Risks:
+  - Actual provider quota, privacy configuration, and hosted n8n security audit
+    require external setup before W7 production enablement.
+- Decision: PASS (proceed to Lumi W3)
