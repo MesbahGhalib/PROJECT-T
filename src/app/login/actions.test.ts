@@ -67,15 +67,21 @@ describe("login actions", () => {
   it("creates account with email redirect", async () => {
     mocks.signUp.mockResolvedValue({ error: null });
 
+    const formData = buildFormData("owner@example.com", "strongpass");
+    formData.set("workspaceName", "Example Studio");
+
     const result = await signUpWithPasswordAction(
       defaultAuthActionState,
-      buildFormData("owner@example.com", "strongpass"),
+      formData,
     );
 
     expect(mocks.signUp).toHaveBeenCalledWith(
       expect.objectContaining({
         email: "owner@example.com",
-        options: { emailRedirectTo: "https://example.com/login" },
+        options: {
+          emailRedirectTo: "https://example.com/login",
+          data: { organization_name: "Example Studio" },
+        },
       }),
     );
     expect(result.success).toBe(true);

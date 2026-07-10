@@ -15,6 +15,7 @@ import {
 } from "@/lib/billing";
 import { loadCustomerDashboardData } from "@/lib/customer-dashboard";
 import { calculateDashboardMetrics } from "@/lib/dashboard-metrics";
+import { countOpenCrmLeads, loadCrmInbox } from "@/lib/crm";
 import { createPageMetadata } from "@/lib/metadata";
 import { ArrowRight, Calendar, Clock, TrendingUp, Users } from "lucide-react";
 
@@ -31,6 +32,8 @@ export default async function AppDashboardPage() {
     organizationId ?? undefined,
   );
   const data = await loadCustomerDashboardData();
+  const crmInbox = await loadCrmInbox(organizationId ?? undefined);
+  const openCrmLeads = countOpenCrmLeads(crmInbox.leads);
   const { totalLeads, bookedAppointments, pendingFollowups, conversionRate } =
     calculateDashboardMetrics(data);
   const activeEvents = totalLeads + bookedAppointments + data.followups.length;
@@ -53,6 +56,9 @@ export default async function AppDashboardPage() {
             Open demo dashboard
             <ArrowRight className="ml-2 size-4" aria-hidden="true" />
           </Link>
+        </Button>
+        <Button asChild variant="secondary">
+          <Link href="/app/inbox">Open lead inbox</Link>
         </Button>
         <Button asChild variant="secondary">
           <Link href="/app/settings">Automation settings</Link>
@@ -92,7 +98,21 @@ export default async function AppDashboardPage() {
         </CardContent>
       </Card>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">
+              Open Inbox Leads
+            </CardTitle>
+            <Users className="text-muted-foreground h-4 w-4" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{openCrmLeads}</div>
+            <p className="text-muted-foreground text-xs">
+              Website and CRM inquiries
+            </p>
+          </CardContent>
+        </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Leads</CardTitle>
@@ -159,6 +179,50 @@ export default async function AppDashboardPage() {
           <p className="text-muted-foreground mt-1 text-sm">
             Lead, appointment, and follow-up activity from this workspace.
           </p>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between gap-4">
+          <div>
+            <CardTitle>Recent inbound leads</CardTitle>
+            <CardDescription>
+              Marketing forms captured for this workspace.
+            </CardDescription>
+          </div>
+          <Button asChild variant="secondary" size="sm">
+            <Link href="/app/inbox">View inbox</Link>
+          </Button>
+        </CardHeader>
+        <CardContent>
+          {crmInbox.error ? (
+            <p className="text-muted-foreground text-sm">
+              CRM inbox setup is incomplete.
+            </p>
+          ) : crmInbox.leads.length === 0 ? (
+            <p className="text-muted-foreground text-sm">
+              No inbound leads yet.
+            </p>
+          ) : (
+            <div className="space-y-2">
+              {crmInbox.leads.slice(0, 5).map((lead) => (
+                <div
+                  key={lead.id}
+                  className="border-border flex flex-wrap items-center justify-between gap-2 border-b py-3 last:border-0"
+                >
+                  <div>
+                    <p className="text-sm font-medium">{lead.customer_name}</p>
+                    <p className="text-muted-foreground text-sm">
+                      {lead.subject || lead.source_table.replace(/_/g, " ")}
+                    </p>
+                  </div>
+                  <span className="bg-muted text-muted-foreground rounded px-2 py-1 text-xs capitalize">
+                    {lead.status}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
         </CardContent>
       </Card>
 

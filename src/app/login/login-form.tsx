@@ -65,6 +65,11 @@ export function LoginForm() {
         </p>
         <form action={signUpAction} className="mt-4 space-y-3">
           <Input
+            name="workspaceName"
+            placeholder="Business or workspace name"
+            required
+          />
+          <Input
             name="email"
             type="email"
             placeholder="owner@example.com"

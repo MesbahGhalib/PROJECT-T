@@ -1,5 +1,8 @@
 import { InlineNotice } from "@/components/ui/inline-notice";
-import { VisualFeatureSection, VisualAsset } from "@/components/site/visual-asset";
+import {
+  VisualFeatureSection,
+  VisualAsset,
+} from "@/components/site/visual-asset";
 import { createPageMetadata } from "@/lib/metadata";
 import { Sparkles } from "lucide-react";
 import { DemoContent } from "./demo-content";

@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   getMissingSupabaseSetupItems,
+  getMarketingSiteOrganizationId,
   isDurableDemoPersistenceAvailable,
   isEmailIntegrationConfigured,
   isFormServiceAvailable,
@@ -65,5 +66,18 @@ describe("environment readiness", () => {
     vi.stubEnv("RESEND_API_KEY", "resend-secret");
     vi.stubEnv("RESEND_FROM_EMAIL", "WebMayestro <noreply@example.com>");
     expect(isEmailIntegrationConfigured()).toBe(true);
+  });
+
+  it("only accepts a valid marketing workspace UUID", () => {
+    vi.stubEnv("MARKETING_SITE_ORGANIZATION_ID", "not-a-uuid");
+    expect(getMarketingSiteOrganizationId()).toBeNull();
+
+    vi.stubEnv(
+      "MARKETING_SITE_ORGANIZATION_ID",
+      "11111111-1111-4111-8111-111111111111",
+    );
+    expect(getMarketingSiteOrganizationId()).toBe(
+      "11111111-1111-4111-8111-111111111111",
+    );
   });
 });

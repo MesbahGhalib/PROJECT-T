@@ -15,7 +15,7 @@ vi.mock("@/lib/forms/protection", () => ({
   assessFormSubmission: mocks.assess,
 }));
 vi.mock("@/lib/auth/organization", () => ({
-  getCurrentOrganizationId: vi.fn(async () => null),
+  getSubmissionOrganizationId: vi.fn(async () => null),
 }));
 vi.mock("@/lib/supabase", () => ({
   createServiceClient: () => ({ from: mocks.from }),

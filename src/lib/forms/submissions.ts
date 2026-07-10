@@ -1,6 +1,6 @@
 import "server-only";
 
-import { getCurrentOrganizationId } from "@/lib/auth/organization";
+import { getSubmissionOrganizationId } from "@/lib/auth/organization";
 import { dispatchAutomationEvent } from "@/lib/automation/dispatcher";
 import { createAutomationEvent } from "@/lib/automation/events";
 import { env } from "@/lib/env";
@@ -64,7 +64,7 @@ export async function createWaitlistSubmission(
   }
 
   const { honeypot: _, turnstileToken: __, ...values } = input;
-  const organizationId = await getCurrentOrganizationId();
+  const organizationId = await getSubmissionOrganizationId();
   const { data, error } = await createServiceClient()
     .from("waitlist")
     .insert({
@@ -136,7 +136,7 @@ export async function createDemoRequestSubmission(
   }
 
   const { honeypot: _, turnstileToken: __, ...values } = input;
-  const organizationId = await getCurrentOrganizationId();
+  const organizationId = await getSubmissionOrganizationId();
   const { data, error } = await createServiceClient()
     .from("demo_requests")
     .insert({
@@ -201,7 +201,7 @@ export async function createContactSubmission(
   }
 
   const { honeypot: _, turnstileToken: __, ...values } = input;
-  const organizationId = await getCurrentOrganizationId();
+  const organizationId = await getSubmissionOrganizationId();
   const { data, error } = await createServiceClient()
     .from("contact_messages")
     .insert({

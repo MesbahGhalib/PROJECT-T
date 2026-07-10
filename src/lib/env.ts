@@ -42,6 +42,16 @@ export function isEmailIntegrationConfigured() {
   return Boolean(process.env.RESEND_API_KEY && process.env.RESEND_FROM_EMAIL);
 }
 
+export function getMarketingSiteOrganizationId() {
+  const organizationId =
+    process.env.MARKETING_SITE_ORGANIZATION_ID?.trim() ?? "";
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+    organizationId,
+  )
+    ? organizationId
+    : null;
+}
+
 export function getSiteUrl() {
   return process.env.NEXT_PUBLIC_SITE_URL?.trim() || companyConfig.websiteUrl;
 }
@@ -62,6 +72,7 @@ export const env = {
   RESEND_FROM_EMAIL: process.env.RESEND_FROM_EMAIL || "",
   RESEND_NOTIFICATION_EMAIL: process.env.RESEND_NOTIFICATION_EMAIL || "",
   RESEND_ENABLE_EMAIL: process.env.RESEND_ENABLE_EMAIL || "",
+  MARKETING_SITE_ORGANIZATION_ID: getMarketingSiteOrganizationId() || "",
   DEMO_AI_PROVIDER: process.env.DEMO_AI_PROVIDER || "demo",
   EXTERNAL_AI_API_URL: process.env.EXTERNAL_AI_API_URL || "",
   EXTERNAL_AI_API_KEY: process.env.EXTERNAL_AI_API_KEY || "",

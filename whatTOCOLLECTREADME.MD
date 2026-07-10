@@ -15,9 +15,9 @@ Do not paste real secrets in chat. Keep actual secret values in your secret mana
 
 Environment variables to set in Vercel:
 
-- [ ] NEXT_PUBLIC_SUPABASE_URL = ******\*\*******\_\_******\*\*******
-- [ ] NEXT_PUBLIC_SUPABASE_ANON_KEY = ****\*\*\*\*****\_****\*\*\*\*****
-- [ ] SUPABASE_SERVICE_ROLE_KEY = ******\*\*******\_******\*\*******
+- [ ] NEXT_PUBLIC_SUPABASE_URL = **\*\***\*\***\*\***\_\_**\*\***\*\***\*\***
+- [ ] NEXT_PUBLIC_SUPABASE_ANON_KEY = \***\*\*\*\*\*\*\***\_\***\*\*\*\*\*\*\***
+- [ ] SUPABASE_SERVICE_ROLE_KEY = **\*\***\*\***\*\***\_**\*\***\*\***\*\***
 
 Operational checks:
 
@@ -27,8 +27,8 @@ Operational checks:
 
 ## 3) Cloudflare Turnstile (Required)
 
-- [ ] TURNSTILE_SITE_KEY = ******\*\*\*\*******\_******\*\*\*\*******
-- [ ] TURNSTILE_SECRET_KEY = ******\*\*******\_\_\_******\*\*******
+- [ ] TURNSTILE_SITE_KEY = **\*\***\*\*\*\***\*\***\_**\*\***\*\*\*\***\*\***
+- [ ] TURNSTILE_SECRET_KEY = **\*\***\*\***\*\***\_\_\_**\*\***\*\***\*\***
 - [ ] Hostname registered correctly for production domain
 
 ## 4) Domain and DNS (Required)
@@ -43,9 +43,9 @@ Operational checks:
 
 Provider and sender setup:
 
-- [ ] RESEND_API_KEY = ********\*\*********\_********\*\*********
-- [ ] RESEND_FROM_EMAIL = ******\*\*\*\*******\_******\*\*\*\*******
-- [ ] RESEND_NOTIFICATION_EMAIL = ****\*\*\*\*****\_****\*\*\*\*****
+- [ ] RESEND_API_KEY = **\*\*\*\***\*\***\*\*\*\***\_**\*\*\*\***\*\***\*\*\*\***
+- [ ] RESEND_FROM_EMAIL = **\*\***\*\*\*\***\*\***\_**\*\***\*\*\*\***\*\***
+- [ ] RESEND_NOTIFICATION_EMAIL = \***\*\*\*\*\*\*\***\_\***\*\*\*\*\*\*\***
 - [ ] RESEND_ENABLE_EMAIL = true/false
 
 DNS/authentication records:

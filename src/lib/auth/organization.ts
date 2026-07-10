@@ -1,5 +1,6 @@
 import "server-only";
 
+import { env } from "@/lib/env";
 import { createClient } from "@/lib/supabase";
 
 export async function getCurrentOrganizationId() {
@@ -22,4 +23,12 @@ export async function getCurrentOrganizationId() {
   }
 
   return data.organization_id as string;
+}
+
+export async function getSubmissionOrganizationId() {
+  return (
+    (await getCurrentOrganizationId()) ||
+    env.MARKETING_SITE_ORGANIZATION_ID ||
+    null
+  );
 }

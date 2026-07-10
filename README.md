@@ -55,6 +55,7 @@ requires Supabase before the interactive workflow is enabled.
 | `N8N_WEBHOOK_BASE_URL`           | Server only | Base URL for n8n webhook dispatch destination                               |
 | `N8N_WEBHOOK_SECRET`             | Server only | HMAC signing key for outbound automation webhook payloads                   |
 | `N8N_ENABLE_AUTOMATION`          | Server only | Feature flag (`true`/`false`) for automation dispatch                       |
+| `MARKETING_SITE_ORGANIZATION_ID` | Server only | Founder workspace UUID that receives anonymous website forms in CRM         |
 
 The Turnstile check is skipped only when both Turnstile variables are absent outside production. Production submissions fail closed if the pair is incomplete or missing.
 

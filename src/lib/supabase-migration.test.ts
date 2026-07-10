@@ -38,6 +38,12 @@ const productionIntegrationsMigration = readFileSync(
   resolve("supabase/migrations/20260709050000_b6_production_integrations.sql"),
   "utf8",
 );
+const saasWorkspaceCrmMigration = readFileSync(
+  resolve(
+    "supabase/migrations/20260710090000_saas_workspace_crm_foundation.sql",
+  ),
+  "utf8",
+);
 
 const requiredTables = [
   "waitlist",
@@ -287,6 +293,37 @@ describe("Supabase migrations", () => {
     );
     expect(productionIntegrationsMigration).toContain(
       "provider_slug TEXT NOT NULL DEFAULT 'resend'",
+    );
+  });
+
+  it("provisions one owner workspace for every new auth user", () => {
+    expect(saasWorkspaceCrmMigration).toContain(
+      "CREATE OR REPLACE FUNCTION public.provision_user_workspace",
+    );
+    expect(saasWorkspaceCrmMigration).toContain(
+      "CREATE TRIGGER on_auth_user_created_workspace",
+    );
+    expect(saasWorkspaceCrmMigration).toContain("AFTER INSERT ON auth.users");
+    expect(saasWorkspaceCrmMigration).toContain(
+      "REVOKE ALL ON FUNCTION public.provision_user_workspace",
+    );
+  });
+
+  it("creates a tenant-isolated CRM inbox with authenticated status updates", () => {
+    expect(saasWorkspaceCrmMigration).toContain(
+      "CREATE TABLE IF NOT EXISTS public.crm_leads",
+    );
+    expect(saasWorkspaceCrmMigration).toContain(
+      "CREATE TABLE IF NOT EXISTS public.crm_lead_activities",
+    );
+    expect(saasWorkspaceCrmMigration).toContain(
+      "ALTER TABLE public.crm_leads ENABLE ROW LEVEL SECURITY",
+    );
+    expect(saasWorkspaceCrmMigration).toContain(
+      'CREATE POLICY "Select CRM leads where user is a member"',
+    );
+    expect(saasWorkspaceCrmMigration).toContain(
+      "CREATE OR REPLACE FUNCTION public.update_crm_lead_status",
     );
   });
 });

@@ -23,7 +23,13 @@ export default async function AppLayout({
             </p>
             <p className="text-muted-foreground text-xs">{user.email}</p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <Button asChild variant="secondary" size="sm">
+              <Link href="/app">Dashboard</Link>
+            </Button>
+            <Button asChild variant="secondary" size="sm">
+              <Link href="/app/inbox">Inbox</Link>
+            </Button>
             <Button asChild variant="secondary" size="sm">
               <Link href="/app/billing">Billing</Link>
             </Button>

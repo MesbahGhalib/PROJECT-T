@@ -16,10 +16,26 @@ const credentialSchema = z.object({
   password: z.string().min(8, "Password must be at least 8 characters"),
 });
 
+const signUpSchema = credentialSchema.extend({
+  workspaceName: z
+    .string()
+    .trim()
+    .min(2, "Workspace name must be at least 2 characters")
+    .max(110, "Workspace name is too long"),
+});
+
 function parseCredentials(formData: FormData) {
   return credentialSchema.safeParse({
     email: formData.get("email"),
     password: formData.get("password"),
+  });
+}
+
+function parseSignUp(formData: FormData) {
+  return signUpSchema.safeParse({
+    email: formData.get("email"),
+    password: formData.get("password"),
+    workspaceName: formData.get("workspaceName"),
   });
 }
 
@@ -69,7 +85,7 @@ export async function signUpWithPasswordAction(
     };
   }
 
-  const parsed = parseCredentials(formData);
+  const parsed = parseSignUp(formData);
   if (!parsed.success) {
     return {
       success: false,
@@ -79,9 +95,13 @@ export async function signUpWithPasswordAction(
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signUp({
-    ...parsed.data,
+    email: parsed.data.email,
+    password: parsed.data.password,
     options: {
       emailRedirectTo: `${getSiteUrl()}/login`,
+      data: {
+        organization_name: parsed.data.workspaceName,
+      },
     },
   });
 
@@ -95,7 +115,7 @@ export async function signUpWithPasswordAction(
   return {
     success: true,
     message:
-      "Account created. If email confirmation is enabled, check your inbox to finish sign in.",
+      "Account created. Your workspace is ready. If email confirmation is enabled, check your inbox to finish sign in.",
   };
 }
 
