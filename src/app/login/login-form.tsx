@@ -8,9 +8,11 @@ import { defaultAuthActionState } from "@/app/login/state";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import Link from "next/link";
-import { useActionState } from "react";
+import { useRouter } from "next/navigation";
+import { useActionState, useEffect } from "react";
 
 export function LoginForm() {
+  const router = useRouter();
   const [signInState, signInAction, signInPending] = useActionState(
     signInWithPasswordAction,
     defaultAuthActionState,
@@ -19,6 +21,12 @@ export function LoginForm() {
     signUpWithPasswordAction,
     defaultAuthActionState,
   );
+
+  useEffect(() => {
+    if (signInState.success) {
+      router.replace("/app");
+    }
+  }, [router, signInState.success]);
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
