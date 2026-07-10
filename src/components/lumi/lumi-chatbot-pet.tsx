@@ -1,9 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { Bot, X } from "lucide-react";
-import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { Bot, Send, X } from "lucide-react";
+import {
+  type FormEvent,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 
+import { TurnstileField } from "@/components/forms/turnstile-field";
 import { cn } from "@/lib/utils";
 
 const DEFAULT_ASSET_PATH = "/assets/lottie/lumi-robot.json";
@@ -24,6 +33,48 @@ type LumiPlayer = {
 };
 
 function LumiPanelPlaceholder({ close }: { close: () => void }) {
+  const [message, setMessage] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [answer, setAnswer] = useState("");
+  const [error, setError] = useState("");
+  const [isSending, setIsSending] = useState(false);
+  const onTurnstileToken = useCallback(
+    (token: string) => setTurnstileToken(token),
+    [],
+  );
+
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!message.trim() || !turnstileToken) return;
+    setIsSending(true);
+    setError("");
+    setAnswer("");
+    try {
+      const response = await fetch("/api/lumi/chat", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ message, turnstileToken }),
+      });
+      const text = await response.text();
+      if (!response.ok) {
+        setError(
+          JSON.parse(text).message || "Lumi is temporarily unavailable.",
+        );
+        return;
+      }
+      const match = text.match(/^event: complete\ndata: (.+)$/m);
+      const payload = match ? JSON.parse(match[1]) : null;
+      if (!payload?.answer) throw new Error("Invalid Lumi response");
+      setAnswer(payload.answer);
+    } catch {
+      setError(
+        "Lumi is temporarily unavailable. Please use the contact page for now.",
+      );
+    } finally {
+      setIsSending(false);
+    }
+  };
+
   return (
     <div className="space-y-5">
       <div className="space-y-2">
@@ -35,6 +86,35 @@ function LumiPanelPlaceholder({ close }: { close: () => void }) {
           meantime, I can point you to the right place.
         </p>
       </div>
+      <form onSubmit={submit} className="space-y-3">
+        <textarea
+          value={message}
+          onChange={(event) => setMessage(event.target.value)}
+          maxLength={1200}
+          placeholder="Ask about WebMayestro..."
+          className="border-border bg-card text-foreground min-h-20 w-full resize-none rounded-lg border p-3 text-sm focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:outline-none"
+          aria-label="Ask Lumi a question"
+        />
+        <TurnstileField action="lumi-chat" onTokenChange={onTurnstileToken} />
+        <button
+          type="submit"
+          disabled={isSending || !message.trim() || !turnstileToken}
+          className="disabled:bg-muted disabled:text-muted-foreground inline-flex w-full items-center justify-center gap-2 rounded-lg bg-sky-600 px-3 py-2.5 text-sm font-medium text-white hover:bg-sky-700"
+        >
+          <Send className="size-4" aria-hidden="true" />
+          {isSending ? "Thinking..." : "Ask Lumi"}
+        </button>
+        {error ? (
+          <p role="status" className="text-destructive text-sm">
+            {error}
+          </p>
+        ) : null}
+        {answer ? (
+          <p className="border-border bg-card text-foreground rounded-lg border p-3 text-sm leading-6">
+            {answer}
+          </p>
+        ) : null}
+      </form>
       <div className="grid gap-2">
         <Link
           href="/product"
