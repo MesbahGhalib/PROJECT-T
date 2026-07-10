@@ -334,6 +334,25 @@ The widget is a compact bottom-right launcher with a text-first chat panel.
 The first release is text-only. Voice, avatar uploads, and rich interactive
 actions are separate features with their own design review.
 
+### 8.3 Temporary Floating Mascot Layer
+
+The initial launcher may use the temporary LottieFiles AI robot asset as a
+locally hosted visual shell. This layer must remain independent from the chat
+API, provider gateway, knowledge system, and n8n workflows.
+
+- Component: `src/components/lumi/lumi-chatbot-pet.tsx`
+- Local asset path: `/public/assets/lottie/lumi-robot.json`
+- Source and license record:
+  `public/assets/lottie/LUMI-ROBOT-LICENSE.md`
+- Runtime: `@lottiefiles/dotlottie-web`, loaded only after client hydration.
+- Fallback: static accessible robot icon when reduced motion is requested or
+  the local asset cannot load.
+
+The asset is a temporary MVP/demo mascot, not an original or permanent
+WebMayestro brand mascot. Do not hotlink the LottieFiles page or CDN in
+production. A future original mascot must replace only the local asset and its
+license record, not the launcher or chat backend boundaries.
+
 ## 9. n8n Integration Contract
 
 ### 9.1 Purpose

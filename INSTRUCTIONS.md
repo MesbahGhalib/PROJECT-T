@@ -2311,3 +2311,63 @@ Prioritize:
 10. Future migration readiness
 
 Do not prioritize unnecessary complexity over a reliable working MVP.
+
+---
+
+# 57. LUMI FLOATING CHATBOT PET
+
+## Architecture
+
+- Root integration: `src/app/layout.tsx`
+- Reusable launcher/pet: `src/components/lumi/lumi-chatbot-pet.tsx`
+- Temporary local animation path: `/assets/lottie/lumi-robot.json`
+- Asset license/source record:
+  `public/assets/lottie/LUMI-ROBOT-LICENSE.md`
+- Lottie runtime: `@lottiefiles/dotlottie-web`
+
+`LumiChatbotPet` is an isolated client component. It owns only the floating
+launcher, animation lifecycle, and lightweight non-modal panel shell. It does
+not call a model provider, n8n, Supabase, or a chatbot API.
+
+The future grounded chat implementation must replace the panel body through the
+`renderPanel` prop or connect an approved chat UI to the existing launcher. Do
+not put provider keys, n8n URLs, model logic, or backend code in this component.
+Follow `docs/LUMI-EXECUTION-CONTRACT.md` for any chat backend work.
+
+## Temporary Asset
+
+The requested LottieFiles animation is a temporary MVP/demo mascot, not a
+permanent WebMayestro brand asset. The source page states that it is available
+under the Lottie Simple License:
+
+```text
+https://lottiefiles.com/free-animation/ai-robot-vector-art-uD5dnmVYlT
+```
+
+Store the manually downloaded JSON at:
+
+```text
+public/assets/lottie/lumi-robot.json
+```
+
+Do not hotlink that page or any LottieFiles CDN asset in production. If the
+local asset is unavailable, the launcher intentionally shows an accessible
+static robot fallback instead of loading a remote asset.
+
+## Acceptance Criteria
+
+- [x] Fixed bottom-right, non-blocking launcher layer is added globally.
+- [x] Launcher shows an `Ask Lumi` greeting bubble.
+- [x] Click/tap opens the Lumi panel; the close button and Escape close it.
+- [x] Launcher has hover/focus bounce behavior and keyboard labels.
+- [x] Responsive sizes keep the panel inside mobile viewports.
+- [x] Reduced-motion users receive the static fallback instead of a looping
+  animation.
+- [x] No audio, 3D, Spline, direct n8n, or model-provider dependency exists in
+  the launcher layer.
+- [x] Lottie runtime is loaded after hydration and the canvas is cleaned up when
+  the component unmounts.
+- [x] Asset source/license and replacement boundary are recorded in the repo.
+- [ ] Download the approved Lottie JSON and place it at
+  `public/assets/lottie/lumi-robot.json`; automated download was blocked by
+  LottieFiles Cloudflare protection in this environment.

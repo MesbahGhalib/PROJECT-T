@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { LumiChatbotPet } from "@/components/lumi/lumi-chatbot-pet";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { StructuredData } from "@/components/site/structured-data";
 import { createPageMetadata } from "@/lib/metadata";
@@ -66,6 +67,7 @@ export default function RootLayout({
               {children}
             </main>
             <SiteFooter />
+            <LumiChatbotPet />
           </div>
         </ThemeProvider>
       </body>

@@ -84,6 +84,26 @@ html:not(.dark) .text-amber-700 {
   color: inherit;
 }
 
+@keyframes lumi-pet-bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  35% {
+    transform: translateY(-0.35rem) scale(1.03);
+  }
+  70% {
+    transform: translateY(0.1rem) scale(0.99);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lumi-pet-launcher:hover,
+  .lumi-pet-launcher:focus-visible {
+    animation: lumi-pet-bounce 560ms ease-out;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
