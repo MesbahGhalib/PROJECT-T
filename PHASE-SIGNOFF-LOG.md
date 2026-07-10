@@ -294,3 +294,15 @@ Status values:
   - Actual provider quota, privacy configuration, and hosted n8n security audit
     require external setup before W7 production enablement.
 - Decision: PASS (proceed to Lumi W3)
+
+### Lumi W3 - Backend And Database Implementation
+
+- Status: IN PROGRESS
+- Planned first vertical slice:
+  - Disabled-by-default Lumi environment configuration.
+  - Server-only request schemas, guardrails, and provider-profile resolver.
+  - Backward-safe Supabase migration with service-role-only RLS.
+  - Safe same-origin API route with no provider call while disabled.
+- Gate:
+  - Do not enable a provider, persist raw messages, or wire the public panel
+    until the backend, migration, and targeted security tests pass.
