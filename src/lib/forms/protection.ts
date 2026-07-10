@@ -38,6 +38,17 @@ const RATE_LIMIT_MAX_REQUESTS = 5;
 
 const developmentRateLimits = new Map<string, LocalRateLimitEntry>();
 
+function isKnownTurnstileTestKey(value: string) {
+  return /^[123]x0{18,}[A-Za-z]{2}$/.test(value);
+}
+
+function isUsingTurnstileTestCredentials() {
+  return (
+    isKnownTurnstileTestKey(env.NEXT_PUBLIC_TURNSTILE_SITE_KEY) &&
+    isKnownTurnstileTestKey(env.TURNSTILE_SECRET_KEY)
+  );
+}
+
 function getAbuseSecret() {
   return (
     env.FORM_ABUSE_SECRET ||
@@ -132,6 +143,7 @@ async function verifyTurnstile(
 ) {
   const hasSiteKey = Boolean(env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
   const hasSecretKey = Boolean(env.TURNSTILE_SECRET_KEY);
+  const usingTestCredentials = isUsingTurnstileTestCredentials();
 
   if (!hasSiteKey && !hasSecretKey && process.env.NODE_ENV !== "production") {
     return "skipped" as const;
@@ -180,6 +192,7 @@ async function verifyTurnstile(
       process.env.NODE_ENV === "production" &&
       result.hostname &&
       expectedHost &&
+      !usingTestCredentials &&
       result.hostname !== expectedHost.split(":")[0]
     ) {
       return "failed" as const;

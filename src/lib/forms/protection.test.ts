@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   headers: vi.fn(),
@@ -23,6 +23,8 @@ import { assessFormSubmission } from "@/lib/forms/protection";
 describe("form submission protection", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY = "";
+    mocks.env.TURNSTILE_SECRET_KEY = "";
     mocks.env.isSupabaseConfigured = true;
     mocks.headers.mockResolvedValue(
       new Headers({
@@ -32,6 +34,11 @@ describe("form submission protection", () => {
       }),
     );
     mocks.rpc.mockResolvedValue({ data: true, error: null });
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
   });
 
   it("accepts a same-origin, rate-limited development request", async () => {
@@ -79,6 +86,60 @@ describe("form submission protection", () => {
     });
 
     expect(result).toEqual({ ok: false, reason: "rate_limited" });
+  });
+
+  it("rejects production Turnstile tokens verified for another hostname", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    mocks.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY = "real-site-key";
+    mocks.env.TURNSTILE_SECRET_KEY = "real-secret-key";
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        return new Response(
+          JSON.stringify({
+            success: true,
+            action: "waitlist",
+            hostname: "attacker.example",
+          }),
+          { status: 200 },
+        );
+      }),
+    );
+
+    const result = await assessFormSubmission({
+      kind: "waitlist",
+      normalizedValues: ["Test User", "test@example.com"],
+      turnstileToken: "verified-token",
+    });
+
+    expect(result).toEqual({ ok: false, reason: "turnstile_failed" });
+  });
+
+  it("allows Cloudflare's official test credentials to use their dummy hostname", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    mocks.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY = "1x00000000000000000000AA";
+    mocks.env.TURNSTILE_SECRET_KEY = "1x0000000000000000000000000000000AA";
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        return new Response(
+          JSON.stringify({
+            success: true,
+            action: "waitlist",
+            hostname: "dummy-key-pass.cloudflare.com",
+          }),
+          { status: 200 },
+        );
+      }),
+    );
+
+    const result = await assessFormSubmission({
+      kind: "waitlist",
+      normalizedValues: ["Test User", "test@example.com"],
+      turnstileToken: "XXXX.DUMMY.TOKEN.XXXX",
+    });
+
+    expect(result).toMatchObject({ ok: true });
   });
 
   it("enforces the local development rate limit", async () => {
