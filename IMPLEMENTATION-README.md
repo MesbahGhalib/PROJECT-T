@@ -9,6 +9,7 @@ Execution evidence must be logged in PHASE-SIGNOFF-LOG.md.
 Current architecture/data discovery artifact:
 
 - AUTOMATION-A0-DESIGN.md
+- docs/LUMI-EXECUTION-CONTRACT.md (mandatory contract for the Lumi release)
 
 ## 0) Global Rules (Always On)
 
