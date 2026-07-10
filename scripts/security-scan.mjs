@@ -19,6 +19,10 @@ const forbiddenNames = [
   "N8N_WEBHOOK_SECRET",
   "RESEND_API_KEY",
   "EXTERNAL_AI_API_KEY",
+  "LUMI_NVIDIA_API_KEY",
+  "LUMI_OPENROUTER_API_KEY",
+  "LUMI_COMPATIBLE_API_KEY",
+  "LUMI_N8N_WEBHOOK_SECRET",
 ];
 const configuredSecrets = forbiddenNames
   .map((name) => process.env[name])

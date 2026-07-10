@@ -50,6 +50,12 @@ const organizationMembershipRlsMigration = readFileSync(
   ),
   "utf8",
 );
+const lumiFoundationMigration = readFileSync(
+  resolve(
+    "supabase/migrations/20260710110000_lumi_grounded_chat_foundation.sql",
+  ),
+  "utf8",
+);
 
 const requiredTables = [
   "waitlist",
@@ -343,6 +349,33 @@ describe("Supabase migrations", () => {
     );
     expect(organizationMembershipRlsMigration).toContain(
       "public.current_user_is_organization_admin(organization_id)",
+    );
+  });
+
+  it("creates service-role-only Lumi records without raw message storage", () => {
+    for (const table of [
+      "lumi_model_profiles",
+      "lumi_knowledge_documents",
+      "lumi_chat_sessions",
+      "lumi_chat_events",
+      "lumi_feedback",
+    ]) {
+      expect(lumiFoundationMigration).toContain(
+        `CREATE TABLE IF NOT EXISTS public.${table}`,
+      );
+      expect(lumiFoundationMigration).toContain(
+        `ALTER TABLE public.${table} ENABLE ROW LEVEL SECURITY`,
+      );
+      expect(lumiFoundationMigration).toContain(
+        `GRANT ALL ON TABLE public.${table} TO service_role`,
+      );
+    }
+
+    expect(lumiFoundationMigration).not.toContain(
+      "CREATE TABLE IF NOT EXISTS public.lumi_chat_messages",
+    );
+    expect(lumiFoundationMigration).toContain(
+      "CREATE OR REPLACE FUNCTION public.cleanup_expired_lumi_data",
     );
   });
 });

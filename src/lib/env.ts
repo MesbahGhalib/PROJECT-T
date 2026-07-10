@@ -42,6 +42,12 @@ export function isEmailIntegrationConfigured() {
   return Boolean(process.env.RESEND_API_KEY && process.env.RESEND_FROM_EMAIL);
 }
 
+export function isLumiEnabled() {
+  return ["1", "true", "yes", "on"].includes(
+    (process.env.LUMI_ENABLED ?? "").trim().toLowerCase(),
+  );
+}
+
 export function getMarketingSiteOrganizationId() {
   const organizationId =
     process.env.MARKETING_SITE_ORGANIZATION_ID?.trim() ?? "";
@@ -76,10 +82,21 @@ export const env = {
   DEMO_AI_PROVIDER: process.env.DEMO_AI_PROVIDER || "demo",
   EXTERNAL_AI_API_URL: process.env.EXTERNAL_AI_API_URL || "",
   EXTERNAL_AI_API_KEY: process.env.EXTERNAL_AI_API_KEY || "",
+  LUMI_ENABLED: process.env.LUMI_ENABLED || "false",
+  LUMI_DEFAULT_MODEL_PROFILE: process.env.LUMI_DEFAULT_MODEL_PROFILE || "",
+  LUMI_NVIDIA_API_KEY: process.env.LUMI_NVIDIA_API_KEY || "",
+  LUMI_OPENROUTER_API_KEY: process.env.LUMI_OPENROUTER_API_KEY || "",
+  LUMI_COMPATIBLE_API_KEY: process.env.LUMI_COMPATIBLE_API_KEY || "",
+  LUMI_N8N_WEBHOOK_BASE_URL: process.env.LUMI_N8N_WEBHOOK_BASE_URL || "",
+  LUMI_N8N_WEBHOOK_SECRET: process.env.LUMI_N8N_WEBHOOK_SECRET || "",
+  LUMI_CHAT_RETENTION_DAYS: process.env.LUMI_CHAT_RETENTION_DAYS || "1",
+  LUMI_MAX_MESSAGE_CHARS: process.env.LUMI_MAX_MESSAGE_CHARS || "1200",
+  LUMI_MAX_HISTORY_TURNS: process.env.LUMI_MAX_HISTORY_TURNS || "6",
   isSupabaseConfigured: isSupabaseConfigured(),
   isDurableDemoPersistenceAvailable: isDurableDemoPersistenceAvailable(),
   isTurnstileConfigured: isTurnstileConfigured(),
   isFormServiceAvailable: isFormServiceAvailable(),
   isAutomationDispatchConfigured: isAutomationDispatchConfigured(),
   isEmailIntegrationConfigured: isEmailIntegrationConfigured(),
+  isLumiEnabled: isLumiEnabled(),
 };

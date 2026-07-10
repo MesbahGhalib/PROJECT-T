@@ -298,11 +298,24 @@ Status values:
 ### Lumi W3 - Backend And Database Implementation
 
 - Status: IN PROGRESS
-- Planned first vertical slice:
-  - Disabled-by-default Lumi environment configuration.
-  - Server-only request schemas, guardrails, and provider-profile resolver.
-  - Backward-safe Supabase migration with service-role-only RLS.
-  - Safe same-origin API route with no provider call while disabled.
+- Completed foundation:
+  - Disabled-by-default Lumi environment configuration and secret-scan coverage.
+  - Server-only request schemas, sensitive-data/prompt-injection guardrails,
+    and provider base-URL allowlist.
+  - Backward-safe Supabase migration with service-role-only RLS and no raw
+    chat-message table.
+  - Safe same-origin API route that fails closed while disabled and makes no
+    provider call.
+  - Targeted route, guardrail, provider-allowlist, and migration tests.
+- Evidence:
+  - src/app/api/lumi/chat/route.ts
+  - src/lib/lumi/
+  - supabase/migrations/20260710110000_lumi_grounded_chat_foundation.sql
+  - .env.example
+  - scripts/security-scan.mjs
+  - Full test suite: 34 files, 131 tests passed.
 - Gate:
-  - Do not enable a provider, persist raw messages, or wire the public panel
-    until the backend, migration, and targeted security tests pass.
+  - Implement profile-backed provider calls, approved knowledge retrieval,
+    rate-limit/Turnstile integration, redacted telemetry, and session handling.
+  - Apply and verify the migration only after SQL/RLS review.
+  - Do not enable a provider or wire the public panel until W3 and W4 pass.
