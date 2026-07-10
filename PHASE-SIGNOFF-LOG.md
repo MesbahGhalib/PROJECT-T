@@ -314,6 +314,8 @@ Status values:
   - .env.example
   - scripts/security-scan.mjs
   - Full test suite: 34 files, 131 tests passed.
+  - Supabase migration 20260710110000 applied and verified against the linked
+    remote project.
 - Gate:
   - Implement profile-backed provider calls, approved knowledge retrieval,
     rate-limit/Turnstile integration, redacted telemetry, and session handling.
