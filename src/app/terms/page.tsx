@@ -42,14 +42,6 @@ export default function TermsPage() {
           </section>
           <section>
             <h2 className="text-foreground text-2xl font-semibold">
-              Demo Uses Sample Data
-            </h2>
-            <p className="text-muted-foreground mt-4 text-sm leading-7">
-              The interactive demo uses sample data.
-            </p>
-          </section>
-          <section>
-            <h2 className="text-foreground text-2xl font-semibold">
               No Guarantee of Uninterrupted Service
             </h2>
             <p className="text-muted-foreground mt-4 text-sm leading-7">

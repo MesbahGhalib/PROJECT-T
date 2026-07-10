@@ -76,7 +76,6 @@ export default function BetaPage() {
             <li>• No sensitive information should be entered</li>
             <li>• Features may change</li>
             <li>• No guarantee of uninterrupted service</li>
-            <li>• Demo uses sample data</li>
           </ul>
         </div>
         <div id="early-access-form" className="-mt-24 pt-24">

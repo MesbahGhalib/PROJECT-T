@@ -101,7 +101,7 @@ export default function ContactPage() {
                   Early-access requests from clinics, salons, and local service
                   teams
                 </li>
-                <li>Questions about the sample demo workflow and dashboard</li>
+                <li>Questions about the demo workflow and dashboard</li>
                 <li>
                   Feedback on lead capture, scheduling, and follow-up automation
                 </li>
@@ -115,7 +115,7 @@ export default function ContactPage() {
               <p className="text-muted-foreground mt-3 text-sm leading-7">
                 Please do not include passwords, payment details, medical
                 records, or other sensitive information. WebMayestro is still an
-                MVP and the demo environment uses sample data.
+                MVP.
               </p>
             </div>
           </div>

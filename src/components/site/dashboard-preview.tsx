@@ -57,9 +57,6 @@ export function DashboardPreview() {
             views shown inside the interactive demo dashboard.
           </p>
         </div>
-        <span className="rounded-full bg-amber-500/15 px-3 py-1 text-xs font-semibold text-amber-700 ring-1 ring-amber-600/20 ring-inset dark:text-amber-300">
-          Demo environment using sample data.
-        </span>
       </div>
 
       <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -125,7 +122,7 @@ export function DashboardPreview() {
           <CardContent>
             <div className="text-2xl font-bold">50%</div>
             <p className="text-muted-foreground text-xs">
-              Lead-to-appointment conversion for this sample
+              Lead-to-appointment conversion for this demo
             </p>
           </CardContent>
         </Card>
@@ -144,7 +141,7 @@ export function DashboardPreview() {
           <CardHeader>
             <CardTitle>Latest Leads</CardTitle>
             <CardDescription>
-              Example lead records shown in the demo dashboard
+              Lead records shown in the demo dashboard
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-2">
@@ -171,7 +168,7 @@ export function DashboardPreview() {
           <CardHeader>
             <CardTitle>Upcoming Appointments</CardTitle>
             <CardDescription>
-              A sample appointment card from the actual UI pattern
+              An appointment card from the current UI pattern
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-2">

@@ -47,9 +47,6 @@ export function DemoPreview() {
             the documented Supabase setup.
           </p>
         </div>
-        <span className="rounded-full bg-amber-500/15 px-3 py-1 text-xs font-semibold text-amber-700 ring-1 ring-amber-600/20 ring-inset dark:text-amber-300">
-          Demo environment using sample data.
-        </span>
       </div>
 
       <div

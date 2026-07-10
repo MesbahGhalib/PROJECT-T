@@ -49,7 +49,7 @@ export function DemoForm({ businessType, onSuccess }: DemoFormProps) {
       <CardHeader>
         <CardTitle>Send an Inquiry</CardTitle>
         <CardDescription>
-          Try out our AI front desk by sending a sample inquiry.
+          Try out our AI front desk by sending an inquiry.
         </CardDescription>
       </CardHeader>
       {state?.success === true ? (

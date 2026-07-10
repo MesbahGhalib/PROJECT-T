@@ -1,4 +1,3 @@
-import { InlineNotice } from "@/components/ui/inline-notice";
 import {
   VisualFeatureSection,
   VisualAsset,
@@ -30,7 +29,7 @@ export default function DemoPage() {
               Try the WebMayestro interactive demo.
             </h1>
             <p className="text-muted-foreground max-w-3xl text-lg leading-8 sm:text-xl">
-              See how WebMayestro works by sending a sample inquiry, booking an
+              See how WebMayestro works by sending an inquiry, booking an
               appointment, and viewing the demo dashboard.
             </p>
           </div>
@@ -54,13 +53,6 @@ export default function DemoPage() {
         description="The demo flow keeps customer next steps visible after the first inquiry and booking interaction."
         reverse
       />
-
-      <section className="mx-auto mt-8 w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        <InlineNotice title="Demo Environment" variant="warning">
-          This is a demo environment using sample data. All information entered
-          here is temporary and for demonstration purposes only.
-        </InlineNotice>
-      </section>
 
       <DemoContent
         persistenceAvailable={env.isDurableDemoPersistenceAvailable}

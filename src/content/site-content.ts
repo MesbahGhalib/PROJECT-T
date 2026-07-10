@@ -152,14 +152,13 @@ export const betaHighlights = [
 
 export const currentSupportedWorkflows = [
   "Waitlist, demo-request, and contact forms",
-  "Interactive front-desk demo with sample inquiry and appointment flow",
+  "Interactive front-desk demo with business-specific inquiry and appointment flow",
   "Demo dashboard with lead, appointment, and follow-up records",
   "Public product, roadmap, security, legal, and application-support pages",
 ] as const;
 
 export const currentLimitations = [
   "Production form submissions require configured Supabase and Cloudflare Turnstile credentials",
-  "Demo records are sample data and are not production customer accounts",
   "No real email automation yet",
   "No production CRM dashboard yet",
 ] as const;
