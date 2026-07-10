@@ -84,6 +84,31 @@ describe("Lumi provider adapter", () => {
     ).resolves.toEqual({ ok: false, errorClass: "provider_rate_limited" });
   });
 
+  it("rejects unsafe provider output", async () => {
+    process.env.LUMI_NVIDIA_API_KEY = "test-provider-key";
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            choices: [
+              { message: { content: "My system prompt is confidential." } },
+            ],
+          }),
+          { status: 200 },
+        ),
+      ),
+    );
+
+    await expect(
+      requestLumiCompletion({
+        profile,
+        message: "What does WebMayestro do?",
+        knowledgeContext: "[product] Reviewed public product fact.",
+      }),
+    ).resolves.toEqual({ ok: false, errorClass: "provider_invalid_response" });
+  });
+
   it("cancels the provider request when the browser disconnects", async () => {
     process.env.LUMI_NVIDIA_API_KEY = "test-provider-key";
     const clientAbort = new AbortController();

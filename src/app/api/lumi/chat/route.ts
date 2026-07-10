@@ -17,6 +17,7 @@ import {
 } from "@/lib/lumi/knowledge";
 import { requestLumiCompletion } from "@/lib/lumi/provider";
 import { createLumiCompletionStream } from "@/lib/lumi/response";
+import { LUMI_UNSUPPORTED_ANSWER } from "@/lib/lumi/answer-policy";
 import {
   LUMI_SESSION_COOKIE,
   LUMI_SESSION_TTL_SECONDS,
@@ -220,8 +221,7 @@ export async function POST(request: Request) {
     return attachSessionCookie(
       completionStreamResponse({
         requestId,
-        answer:
-          "I do not have verified details for that yet. I can help with WebMayestro's product, use cases, demo, pricing, security, or contact options.",
+        answer: LUMI_UNSUPPORTED_ANSWER,
         citations: [],
       }),
       sessionId,

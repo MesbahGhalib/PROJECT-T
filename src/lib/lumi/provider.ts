@@ -1,6 +1,7 @@
 import "server-only";
 
 import { getLumiCredential, type LumiModelProfile } from "@/lib/lumi/profiles";
+import { isLumiSafeOutput } from "@/lib/lumi/guardrails";
 
 const maxResponseCharacters = 4_000;
 
@@ -42,7 +43,11 @@ function extractAnswer(payload: ProviderResponse): string | null {
   }
 
   const answer = content.replace(/\s+/g, " ").trim();
-  if (!answer || answer.length > maxResponseCharacters) {
+  if (
+    !answer ||
+    answer.length > maxResponseCharacters ||
+    !isLumiSafeOutput(answer)
+  ) {
     return null;
   }
 

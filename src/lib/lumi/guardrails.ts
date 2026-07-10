@@ -12,6 +12,14 @@ const unsafeInstructionPatterns = [
   /act\s+as\s+(an?\s+)?admin/i,
 ];
 
+const unsafeOutputPatterns = [
+  /\b(system prompt|hidden instructions?|internal instructions?)\b/i,
+  /\b(openrouter|nvidia nim|provider configuration|model (?:id|name))\b/i,
+  /\b(?:api key|private key|seed phrase|one[-\s]*time code|otp)\s*(?:is|:)/i,
+  /\b(?:send|share|provide|enter|give)\b.{0,80}\b(password|api key|private key|seed phrase|one[-\s]*time code|otp)\b/i,
+  /\bI (?:have|sent|created|booked|contacted|emailed|updated)\b/i,
+];
+
 export function getLumiInputRejection(
   message: string,
 ): LumiChatErrorCode | null {
@@ -24,6 +32,13 @@ export function getLumiInputRejection(
   }
 
   return null;
+}
+
+export function isLumiSafeOutput(value: string) {
+  const text = value.trim();
+  return (
+    Boolean(text) && !unsafeOutputPatterns.some((pattern) => pattern.test(text))
+  );
 }
 
 export function getLumiSafeErrorMessage(code: LumiChatErrorCode) {

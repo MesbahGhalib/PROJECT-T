@@ -334,6 +334,14 @@ Status values:
 ### Lumi W4 - Knowledge And Answer Quality
 
 - Status: IN PROGRESS
+- Completed baseline:
+  - Added deterministic evaluation coverage for product, salon, and pricing
+    source selection; public citation URLs; unsupported-question fallback; and
+    sensitive-data and prompt-injection refusal.
+  - Added provider-output rejection for prompt/internal-data disclosure,
+    sensitive-data requests, and false autonomous-action claims.
+  - Full quality gate passed: 39 files, 147 tests, lint, formatting, secret
+    scan, and production build.
 - Scope:
   - Evaluate grounded product answers, supported use-case answers, unsupported
     questions, sensitive-data refusals, and prompt-injection refusals.
@@ -342,3 +350,5 @@ Status values:
   - No product claim is accepted without a reviewed source.
   - Unsupported questions produce a useful safe fallback rather than an
     invented claim.
+  - Run the reviewed answer set against a configured non-production provider
+    profile before enabling the public widget.

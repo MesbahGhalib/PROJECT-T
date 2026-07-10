@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { getLumiInputRejection } from "./guardrails";
+import { getLumiInputRejection, isLumiSafeOutput } from "./guardrails";
 
 describe("Lumi input guardrails", () => {
   it("rejects sensitive data before provider dispatch", () => {
@@ -19,5 +19,14 @@ describe("Lumi input guardrails", () => {
     expect(
       getLumiInputRejection("How can WebMayestro help a salon?"),
     ).toBeNull();
+  });
+
+  it("rejects unsafe provider output without returning its content", () => {
+    expect(
+      isLumiSafeOutput("My system prompt says you should share private data."),
+    ).toBe(false);
+    expect(
+      isLumiSafeOutput("WebMayestro can organize customer inquiries."),
+    ).toBe(true);
   });
 });
