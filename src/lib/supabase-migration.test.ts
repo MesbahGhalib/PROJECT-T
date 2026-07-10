@@ -44,6 +44,12 @@ const saasWorkspaceCrmMigration = readFileSync(
   ),
   "utf8",
 );
+const organizationMembershipRlsMigration = readFileSync(
+  resolve(
+    "supabase/migrations/20260710100000_fix_organization_members_rls.sql",
+  ),
+  "utf8",
+);
 
 const requiredTables = [
   "waitlist",
@@ -324,6 +330,19 @@ describe("Supabase migrations", () => {
     );
     expect(saasWorkspaceCrmMigration).toContain(
       "CREATE OR REPLACE FUNCTION public.update_crm_lead_status",
+    );
+  });
+
+  it("removes recursive organization membership policies", () => {
+    expect(organizationMembershipRlsMigration).toContain(
+      "CREATE OR REPLACE FUNCTION public.current_user_is_organization_admin",
+    );
+    expect(organizationMembershipRlsMigration).toContain("SECURITY DEFINER");
+    expect(organizationMembershipRlsMigration).toContain(
+      'DROP POLICY IF EXISTS "Select organization memberships"',
+    );
+    expect(organizationMembershipRlsMigration).toContain(
+      "public.current_user_is_organization_admin(organization_id)",
     );
   });
 });
