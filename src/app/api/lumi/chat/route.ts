@@ -17,7 +17,10 @@ import {
 } from "@/lib/lumi/knowledge";
 import { requestLumiCompletion } from "@/lib/lumi/provider";
 import { createLumiCompletionStream } from "@/lib/lumi/response";
-import { LUMI_UNSUPPORTED_ANSWER } from "@/lib/lumi/answer-policy";
+import {
+  getLumiSmallTalkAnswer,
+  LUMI_UNSUPPORTED_ANSWER,
+} from "@/lib/lumi/answer-policy";
 import {
   LUMI_SESSION_COOKIE,
   LUMI_SESSION_TTL_SECONDS,
@@ -210,6 +213,8 @@ export async function POST(request: Request) {
   const requestId = randomUUID();
   const knowledgeDocuments = resolveLumiKnowledge(parsed.data);
   if (knowledgeDocuments.length === 0) {
+    const answer =
+      getLumiSmallTalkAnswer(parsed.data.message) ?? LUMI_UNSUPPORTED_ANSWER;
     void recordLumiEvent({
       requestId,
       sessionId,
@@ -221,7 +226,7 @@ export async function POST(request: Request) {
     return attachSessionCookie(
       completionStreamResponse({
         requestId,
-        answer: LUMI_UNSUPPORTED_ANSWER,
+        answer,
         citations: [],
       }),
       sessionId,

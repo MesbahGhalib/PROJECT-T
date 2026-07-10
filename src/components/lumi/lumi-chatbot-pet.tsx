@@ -82,8 +82,8 @@ function LumiPanelPlaceholder({ close }: { close: () => void }) {
           Hi, I&apos;m Lumi.
         </p>
         <p className="text-muted-foreground text-sm leading-6">
-          I&apos;m being prepared as WebMayestro&apos;s grounded guide. In the
-          meantime, I can point you to the right place.
+          I&apos;m WebMayestro&apos;s grounded guide. Ask about the product, use
+          cases, demo, pricing, security, or your next step.
         </p>
       </div>
       <form onSubmit={submit} className="space-y-3">

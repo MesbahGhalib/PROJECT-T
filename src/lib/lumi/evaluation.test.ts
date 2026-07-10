@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { LUMI_UNSUPPORTED_ANSWER } from "@/lib/lumi/answer-policy";
+import { getLumiSmallTalkAnswer } from "@/lib/lumi/answer-policy";
 import { getLumiInputRejection } from "@/lib/lumi/guardrails";
 import {
   createLumiCitations,
@@ -50,6 +51,10 @@ describe("Lumi W4 grounded-answer evaluation", () => {
 
     expect(documents).toEqual([]);
     expect(LUMI_UNSUPPORTED_ANSWER).toContain("do not have verified details");
+  });
+
+  it("answers a simple greeting without a provider call", () => {
+    expect(getLumiSmallTalkAnswer("Hi Lumi")).toContain("Hi! I'm Lumi");
   });
 
   it("rejects sensitive-data and prompt-injection requests before retrieval", () => {
