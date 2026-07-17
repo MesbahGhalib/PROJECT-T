@@ -88,6 +88,22 @@ describe("form submission protection", () => {
     expect(result).toEqual({ ok: false, reason: "rate_limited" });
   });
 
+  it("allows a higher rate limit for Lumi chat than long-form submissions", async () => {
+    const result = await assessFormSubmission({
+      kind: "lumi-chat",
+      normalizedValues: ["What does WebMayestro do?"],
+    });
+
+    expect(result).toMatchObject({ ok: true });
+    expect(mocks.rpc).toHaveBeenCalledWith(
+      "consume_form_rate_limit",
+      expect.objectContaining({
+        p_form_kind: "lumi-chat",
+        p_max_requests: 20,
+      }),
+    );
+  });
+
   it("rejects production Turnstile tokens verified for another hostname", async () => {
     vi.stubEnv("NODE_ENV", "production");
     mocks.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY = "real-site-key";

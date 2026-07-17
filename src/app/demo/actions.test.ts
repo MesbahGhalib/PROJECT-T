@@ -5,6 +5,8 @@ const sessionMocks = vi.hoisted(() => ({
   clear: vi.fn(),
   createEvent: vi.fn(),
   dispatch: vi.fn(),
+  notifyAppointment: vi.fn(),
+  notifyInquiry: vi.fn(),
 }));
 
 vi.mock("@/lib/demo-session", () => ({
@@ -20,6 +22,10 @@ vi.mock("@/lib/automation/events", () => ({
 }));
 vi.mock("@/lib/automation/dispatcher", () => ({
   dispatchAutomationEvent: sessionMocks.dispatch,
+}));
+vi.mock("@/lib/forms/email-notifications", () => ({
+  notifyDemoAppointmentSubmission: sessionMocks.notifyAppointment,
+  notifyDemoInquirySubmission: sessionMocks.notifyInquiry,
 }));
 
 import {
@@ -38,6 +44,8 @@ describe("local demo action workflow", () => {
     });
     sessionMocks.createEvent.mockImplementation((input) => ({ ...input }));
     sessionMocks.dispatch.mockResolvedValue({ status: "sent" });
+    sessionMocks.notifyAppointment.mockResolvedValue(undefined);
+    sessionMocks.notifyInquiry.mockResolvedValue(undefined);
   });
 
   it("creates a lead, appointment, and follow-up, then resets the session", async () => {
@@ -85,6 +93,24 @@ describe("local demo action workflow", () => {
       expect.objectContaining({ eventType: "followup.created" }),
     );
     expect(sessionMocks.dispatch).toHaveBeenCalledTimes(3);
+    expect(sessionMocks.notifyInquiry).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: inquiryResult.data.leadId,
+        values: expect.objectContaining({
+          customerName: "Integration Visitor",
+        }),
+        sessionId,
+      }),
+    );
+    expect(sessionMocks.notifyAppointment).toHaveBeenCalledWith(
+      expect.objectContaining({
+        values: expect.objectContaining({
+          leadId: inquiryResult.data.leadId,
+          appointmentDate: "2026-06-25",
+          appointmentTime: "10:00",
+        }),
+      }),
+    );
   });
 
   it("rejects honeypots and appointments for another session's lead", async () => {
@@ -112,6 +138,35 @@ describe("local demo action workflow", () => {
     inquiry.set("message", "Need booking");
     inquiry.set("businessType", "salon");
     inquiry.set("email", "");
+    inquiry.set("phone", "");
+    inquiry.set("honeypot", "");
+
+    const inquiryResult = await submitDemoInquiry(null, inquiry);
+    expect(inquiryResult.success).toBe(true);
+    if (!inquiryResult.success || !inquiryResult.data)
+      throw new Error("Inquiry failed");
+
+    const booking = new FormData();
+    booking.set("leadId", inquiryResult.data.leadId);
+    booking.set("appointmentDate", "2026-06-25");
+    booking.set("appointmentTime", "10:00");
+    booking.set("service", "Consultation");
+    booking.set("honeypot", "");
+
+    expect((await bookDemoAppointment(null, booking)).success).toBe(true);
+  });
+
+  it("keeps demo success when email notification fails", async () => {
+    sessionMocks.notifyInquiry.mockRejectedValueOnce(new Error("email failed"));
+    sessionMocks.notifyAppointment.mockRejectedValueOnce(
+      new Error("email failed"),
+    );
+
+    const inquiry = new FormData();
+    inquiry.set("customerName", "Notification Failure Case");
+    inquiry.set("message", "Need booking");
+    inquiry.set("businessType", "salon");
+    inquiry.set("email", "visitor@example.com");
     inquiry.set("phone", "");
     inquiry.set("honeypot", "");
 

@@ -20,6 +20,7 @@ const publicRoutes = [
   "/privacy",
   "/terms",
   "/about",
+  "/portfolio",
   "/contact",
   "/status",
 ];

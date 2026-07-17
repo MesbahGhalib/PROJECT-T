@@ -6,6 +6,10 @@ import { getCurrentOrganizationId } from "@/lib/auth/organization";
 import { requireAuthenticatedUser } from "@/lib/auth/session";
 import { resolveOrganizationBillingPlan } from "@/lib/billing";
 import {
+  normalizeMailboxEmailAddress,
+  normalizeSenderEmailAddress,
+} from "@/lib/email-addresses";
+import {
   loadOrganizationEmailIntegration,
   sendTenantEmailNotification,
   upsertOrganizationEmailIntegration,
@@ -13,16 +17,15 @@ import {
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
+const optionalEmailSettingSchema = z.preprocess(
+  (value) => (typeof value === "string" ? value : ""),
+  z.string().trim().max(255),
+);
+
 const tenantEmailSettingsSchema = z.object({
-  fromEmail: z.string().trim().max(255).optional().or(z.literal("")),
-  replyToEmail: z.string().trim().email().max(255).optional().or(z.literal("")),
-  notificationEmail: z
-    .string()
-    .trim()
-    .email()
-    .max(255)
-    .optional()
-    .or(z.literal("")),
+  fromEmail: optionalEmailSettingSchema,
+  replyToEmail: optionalEmailSettingSchema,
+  notificationEmail: optionalEmailSettingSchema,
 });
 
 export async function updateTenantEmailIntegrationAction(
@@ -62,15 +65,47 @@ export async function updateTenantEmailIntegrationAction(
     };
   }
 
+  const fromEmail = parsed.data.fromEmail
+    ? normalizeSenderEmailAddress(parsed.data.fromEmail)
+    : null;
+  const replyToEmail = parsed.data.replyToEmail
+    ? normalizeMailboxEmailAddress(parsed.data.replyToEmail)
+    : null;
+  const notificationEmail = parsed.data.notificationEmail
+    ? normalizeMailboxEmailAddress(parsed.data.notificationEmail)
+    : null;
+
+  if (parsed.data.fromEmail && !fromEmail) {
+    return {
+      success: false,
+      message:
+        "Enter a valid from email, such as WebMayestro <hello@webmayestro.tech>.",
+    };
+  }
+
+  if (parsed.data.replyToEmail && !replyToEmail) {
+    return {
+      success: false,
+      message: "Enter a valid reply-to email address.",
+    };
+  }
+
+  if (parsed.data.notificationEmail && !notificationEmail) {
+    return {
+      success: false,
+      message: "Enter a valid notification email address.",
+    };
+  }
+
   const enabled = formData.get("enabled") === "on";
 
   try {
     await upsertOrganizationEmailIntegration({
       organizationId,
       enabled,
-      fromEmail: parsed.data.fromEmail || null,
-      replyToEmail: parsed.data.replyToEmail || null,
-      notificationEmail: parsed.data.notificationEmail || null,
+      fromEmail,
+      replyToEmail,
+      notificationEmail,
     });
   } catch (error) {
     console.error("Email integration save error:", error);

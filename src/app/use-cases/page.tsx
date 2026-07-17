@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Sparkles } from "lucide-react";
 
-import { VisualAsset } from "@/components/site/visual-asset";
+import { LazyVideoVisual } from "@/components/site/lazy-video-visual";
 import { createPageMetadata } from "@/lib/metadata";
 
 const useCases = [
@@ -39,7 +39,11 @@ export default function UseCasesPage() {
           </div>
         </div>
         <div className="flex-1">
-          <VisualAsset asset="serviceUseCases" priority />
+          <LazyVideoVisual
+            label="Service Map"
+            posterSrc="/webmayestro-visuals/video-poster-command-center.jpg"
+            videoSrc="/videos/Futuristic_command_center_wallpa…_202607101401.mp4"
+          />
         </div>
       </section>
 

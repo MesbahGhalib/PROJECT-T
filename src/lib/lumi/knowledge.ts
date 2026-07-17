@@ -1,6 +1,6 @@
 import "server-only";
 
-import { companyConfig } from "@/config/company";
+import { companyConfig, publicCompanyProfile } from "@/config/company";
 import type { LumiChatRequest } from "@/lib/lumi/types";
 
 export interface LumiKnowledgeDocument {
@@ -132,6 +132,54 @@ const knowledgeDocuments: readonly LumiKnowledgeDocument[] = [
     "WebMayestro publishes security and data-handling information on its public pages. Lumi must not accept passwords, API keys, authentication codes, health records, payment details, or other sensitive personal information. For account-specific security questions, contact the WebMayestro team.",
   ),
   createDocument(
+    "founder-identity",
+    "Founder and CTO",
+    "/about",
+    [
+      "mesbah",
+      "ghalib",
+      "mesba",
+      "founder",
+      "cto",
+      "chief technology officer",
+      "owner",
+      "creator",
+      "created",
+      "created you",
+      "made you",
+      "who made",
+      "who created",
+      "who built",
+    ],
+    `${publicCompanyProfile.founderPublicName} made Lumi, the WebMayestro guide, and is WebMayestro's ${publicCompanyProfile.founderTitle}. Lumi can identify the founder, creator, and WebMayestro leadership from approved public information, but should only share direct contact details when a visitor clearly asks for contact options.`,
+  ),
+  createDocument(
+    "founder-contact",
+    "Founder and CTO contact",
+    "/about",
+    [
+      "founder portfolio",
+      "founder facebook",
+      "founder phone",
+      "founder email",
+      "founder contact",
+      "cto contact",
+      "mesbah contact",
+      "mesbah email",
+      "mesbah phone",
+      "mesbah facebook",
+      "mesbah portfolio",
+      "contact mesbah",
+      "reach mesbah",
+      "message mesbah",
+      "call mesbah",
+      "email mesbah",
+      "portfolio mesbah",
+      "facebook mesbah",
+    ],
+    `${publicCompanyProfile.founderPublicName} is WebMayestro's ${publicCompanyProfile.founderTitle}. When a visitor asks for founder contact options, share these public details clearly: Portfolio: ${publicCompanyProfile.founderPortfolioUrl}. Facebook: ${publicCompanyProfile.founderFacebookUrl}. Phone: ${publicCompanyProfile.founderPhone}. Email: ${publicCompanyProfile.founderContactEmail}. For general WebMayestro inquiries, visitors can also use the public contact page.`,
+  ),
+  createDocument(
     "contact",
     "Contact WebMayestro",
     "/contact",
@@ -143,19 +191,48 @@ const knowledgeDocuments: readonly LumiKnowledgeDocument[] = [
 const normalizeMessage = (value: string): string =>
   value.toLocaleLowerCase("en-US").replace(/\s+/g, " ").trim();
 
+function hasFounderReference(message: string) {
+  return /\b(mesbah|ghalib|mesba|founder|cto|chief technology officer)\b/.test(
+    message,
+  );
+}
+
+function hasFounderContactIntent(message: string) {
+  return (
+    hasFounderReference(message) &&
+    /\b(contact|email|phone|call|reach|message|facebook|portfolio)\b/.test(
+      message,
+    )
+  );
+}
+
+const businessUseCaseDocumentIds = new Set([
+  "clinics",
+  "salons",
+  "coaching-centers",
+  "repair-shops",
+  "real-estate",
+]);
+
 const scoreDocument = (
   document: LumiKnowledgeDocument,
   message: string,
   pageContext: LumiChatRequest["pageContext"],
 ): number => {
   const routeScore = pageContext === document.route ? 20 : 0;
+  const founderContactScore =
+    document.id === "founder-contact" && hasFounderContactIntent(message)
+      ? 20
+      : 0;
   const keywordScore = document.keywords.reduce(
     (score, keyword) =>
       score + (message.includes(keyword) ? (keyword.includes(" ") ? 5 : 3) : 0),
     0,
   );
+  const businessUseCaseScore =
+    businessUseCaseDocumentIds.has(document.id) && keywordScore > 0 ? 8 : 0;
 
-  return routeScore + keywordScore;
+  return routeScore + founderContactScore + keywordScore + businessUseCaseScore;
 };
 
 export function resolveLumiKnowledge(

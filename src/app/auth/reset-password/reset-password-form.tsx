@@ -7,7 +7,13 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
 export function ResetPasswordForm() {
-  const supabase = useMemo(() => createBrowserSupabaseClient(), []);
+  const supabase = useMemo(() => {
+    try {
+      return createBrowserSupabaseClient();
+    } catch {
+      return null;
+    }
+  }, []);
   const [isRecoverySessionReady, setIsRecoverySessionReady] = useState(false);
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -15,6 +21,10 @@ export function ResetPasswordForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
+    if (!supabase) {
+      return;
+    }
+
     let active = true;
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       if (active && event === "PASSWORD_RECOVERY" && session) {
@@ -37,6 +47,11 @@ export function ResetPasswordForm() {
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setStatus("");
+
+    if (!supabase) {
+      setStatus("Password recovery is unavailable right now.");
+      return;
+    }
 
     if (password.length < 8) {
       setStatus("Use at least 8 characters for your password.");

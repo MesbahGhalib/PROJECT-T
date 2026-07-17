@@ -76,3 +76,35 @@ Complete all items before deploying to production.
 - Local code, unit/integration coverage, cross-session isolation tests,
   accessibility checks, broken-link checks, secret scans, and production build
   pass; see `PHASE-8-FINAL-AUDIT.md` for the final evidence matrix.
+
+## Vercel environment variables — template
+
+Add these variables to the Vercel **Production** environment (do NOT commit secrets).
+
+- `NEXT_PUBLIC_SUPABASE_URL` : Supabase HTTP URL (public). Example: `https://xxxx.supabase.co`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY` : Supabase anonymous public key
+- `SUPABASE_SERVICE_ROLE_KEY` : Supabase service role key (server-only)
+- `NEXT_PUBLIC_SITE_URL` : Canonical site URL (e.g. `https://webmayestro.tech`)
+- `NEXT_PUBLIC_TURNSTILE_SITE_KEY` : Cloudflare Turnstile site key (public)
+- `TURNSTILE_SECRET_KEY` : Cloudflare Turnstile secret (server-only)
+- `FORM_ABUSE_SECRET` : Shared secret used to sign/verify demo/form abuse checks
+- `N8N_WEBHOOK_BASE_URL` : n8n webhook base URL (server-only)
+- `N8N_WEBHOOK_SECRET` : n8n webhook signing secret (server-only)
+- `N8N_ENABLE_AUTOMATION` : `true|false` to enable production automation
+
+Example Vercel CLI set (replace placeholders):
+
+```
+vercel env add NEXT_PUBLIC_SUPABASE_URL production
+vercel env add NEXT_PUBLIC_SUPABASE_ANON_KEY production
+vercel env add SUPABASE_SERVICE_ROLE_KEY production
+vercel env add NEXT_PUBLIC_SITE_URL production
+vercel env add NEXT_PUBLIC_TURNSTILE_SITE_KEY production
+vercel env add TURNSTILE_SECRET_KEY production
+vercel env add FORM_ABUSE_SECRET production
+vercel env add N8N_WEBHOOK_BASE_URL production
+vercel env add N8N_WEBHOOK_SECRET production
+vercel env add N8N_ENABLE_AUTOMATION production
+```
+
+After provisioning these values, re-run the preflight and smoke commands listed under **Build & Quality**.

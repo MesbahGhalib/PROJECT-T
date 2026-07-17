@@ -1,26 +1,24 @@
-# Temporary Lumi Robot Asset
+# Lumi Robot Asset
 
 ## Source
 
-- Title: Free Ai Robot Vector Art Animation
-- Creator: Abdul Latif
-- Source URL: https://lottiefiles.com/free-animation/ai-robot-vector-art-uD5dnmVYlT
-- License stated on the source page: Lottie Simple License
-- Intended use: Temporary WebMayestro MVP/demo mascot only
+- Title: Lumi robot badge
+- Creator: WebMayestro project
+- Source: Original lightweight local Lottie JSON committed in this repository
+- Intended use: WebMayestro Lumi chat launcher and mascot fallback
 
 ## Local Hosting Rule
 
-Download the JSON file from the source page and save it exactly as:
+The production application loads the local file at:
 
 ```text
 public/assets/lottie/lumi-robot.json
 ```
 
-The production application loads only that local path. It must not hotlink the
-LottieFiles asset page or a LottieFiles CDN URL.
+It must not hotlink LottieFiles, third-party asset pages, or third-party CDN
+animation URLs.
 
 ## Replacement Rule
 
-Lumi is not a permanent or WebMayestro-owned brand mascot. Replace only
-`lumi-robot.json` and this record when an original mascot is commissioned; the
-launcher component and future chat backend must remain unchanged.
+Replace only `lumi-robot.json` and this record if a new commissioned mascot is
+approved; the launcher component and chat backend should remain unchanged.

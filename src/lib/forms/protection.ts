@@ -40,7 +40,7 @@ interface LocalRateLimitEntry {
 
 const RATE_LIMIT_WINDOW_SECONDS = 10 * 60;
 const RATE_LIMIT_MAX_REQUESTS = 5;
-const LUMI_RATE_LIMIT_MAX_REQUESTS = 3;
+const LUMI_RATE_LIMIT_MAX_REQUESTS = 20;
 
 const developmentRateLimits = new Map<string, LocalRateLimitEntry>();
 

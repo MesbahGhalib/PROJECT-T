@@ -49,6 +49,10 @@ export function getLumiSafeErrorMessage(code: LumiChatErrorCode) {
       return "Lumi can help with public WebMayestro information, product questions, and next steps.";
     case "invalid_request":
       return "Please send a valid question for Lumi.";
+    case "rate_limited":
+      return "Too many Lumi messages were sent from this connection. Please wait a few minutes and try again.";
+    case "spam_check_required":
+      return "Complete the spam check and try Lumi again.";
     case "lumi_setup_pending":
       return "Lumi is being prepared. Please use the product, demo, or contact pages for now.";
     case "lumi_unavailable":

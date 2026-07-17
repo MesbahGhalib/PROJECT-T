@@ -15,6 +15,7 @@ export const LUMI_PUBLIC_ROUTES = [
   "/beta",
   "/pricing",
   "/contact",
+  "/about",
   "/architecture",
   "/security",
   "/data-handling",
@@ -37,5 +38,7 @@ export type LumiChatErrorCode =
   | "invalid_request"
   | "sensitive_data"
   | "unsafe_request"
+  | "rate_limited"
+  | "spam_check_required"
   | "lumi_setup_pending"
   | "lumi_unavailable";

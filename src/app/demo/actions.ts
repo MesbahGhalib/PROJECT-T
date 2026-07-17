@@ -16,6 +16,10 @@ import {
   addLocalDemoLead,
 } from "@/lib/demo-store";
 import { env } from "@/lib/env";
+import {
+  notifyDemoAppointmentSubmission,
+  notifyDemoInquirySubmission,
+} from "@/lib/forms/email-notifications";
 import { createServiceClient } from "@/lib/supabase";
 import type { DemoAppointment, DemoFollowup, DemoLead } from "@/lib/types";
 import { randomUUID } from "crypto";
@@ -144,6 +148,17 @@ export async function submitDemoInquiry(
     }
 
     revalidatePath("/demo");
+
+    try {
+      await notifyDemoInquirySubmission({
+        id: leadId,
+        values: data,
+        organizationId,
+        sessionId,
+      });
+    } catch {
+      // Email notification is non-blocking; the saved lead remains the source of truth.
+    }
 
     try {
       await dispatchAutomationEvent(
@@ -277,6 +292,22 @@ export async function bookDemoAppointment(
         status: "pending",
         created_at: new Date().toISOString(),
       } satisfies DemoFollowup);
+    }
+
+    try {
+      await notifyDemoAppointmentSubmission({
+        id: appointmentId,
+        values: {
+          leadId: data.leadId,
+          appointmentDate: data.appointmentDate,
+          appointmentTime: data.appointmentTime,
+          service: data.service,
+          sessionId,
+        },
+        organizationId,
+      });
+    } catch {
+      // Email notification is non-blocking; the saved appointment remains the source of truth.
     }
 
     try {

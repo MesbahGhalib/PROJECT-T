@@ -66,6 +66,9 @@ describe("environment readiness", () => {
     vi.stubEnv("RESEND_API_KEY", "resend-secret");
     vi.stubEnv("RESEND_FROM_EMAIL", "WebMayestro <noreply@example.com>");
     expect(isEmailIntegrationConfigured()).toBe(true);
+
+    vi.stubEnv("RESEND_FROM_EMAIL", "not-an-email");
+    expect(isEmailIntegrationConfigured()).toBe(false);
   });
 
   it("only accepts a valid marketing workspace UUID", () => {

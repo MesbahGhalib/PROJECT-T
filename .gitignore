@@ -46,6 +46,10 @@ yarn-error.log*
 
 # Local one-time secret handoff. Never commit this file.
 /APIKEY.MD
+/vercel_*.json
+/vercel*.json
+/deployments*.json
+/promote.json
 
 # raw design source drops
 /Images/

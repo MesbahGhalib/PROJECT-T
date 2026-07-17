@@ -19,8 +19,12 @@ export interface CompanyConfig {
   canonicalDomain: string;
   websiteUrl: string;
   founderPublicName: string;
+  founderTitle: string;
   founderLegalName: MaybeUnresolved;
   founderPortfolioUrl: string;
+  founderFacebookUrl: string;
+  founderPhone: string;
+  founderContactEmail: string;
   founderGitHubUrl: MaybeUnresolved;
   founderLinkedInUrl: MaybeUnresolved;
   foundingDate: MaybeUnresolved;
@@ -53,8 +57,12 @@ export const companyConfig: CompanyConfig = {
   canonicalDomain: "webmayestro.tech",
   websiteUrl: "https://webmayestro.tech",
   founderPublicName: "Mesbah Ghalib",
+  founderTitle: "Founder and CTO",
   founderLegalName: "MANUAL_ACTION_REQUIRED",
   founderPortfolioUrl: "https://mesbahghalib.me",
+  founderFacebookUrl: "https://www.facebook.com/devMesbahGhalib/",
+  founderPhone: "+8801717136140",
+  founderContactEmail: "mesbah.ghalib@gmail.com",
   founderGitHubUrl: "MANUAL_ACTION_REQUIRED",
   founderLinkedInUrl: "MANUAL_ACTION_REQUIRED",
   foundingDate: "MANUAL_ACTION_REQUIRED",
@@ -98,7 +106,11 @@ export const publicCompanyProfile = {
   canonicalDomain: companyConfig.canonicalDomain,
   websiteUrl: companyConfig.websiteUrl,
   founderPublicName: companyConfig.founderPublicName,
+  founderTitle: companyConfig.founderTitle,
   founderPortfolioUrl: companyConfig.founderPortfolioUrl,
+  founderFacebookUrl: companyConfig.founderFacebookUrl,
+  founderPhone: companyConfig.founderPhone,
+  founderContactEmail: companyConfig.founderContactEmail,
   founderGitHubUrl: getPublicValue(companyConfig.founderGitHubUrl),
   founderLinkedInUrl: getPublicValue(companyConfig.founderLinkedInUrl),
   country: companyConfig.country,

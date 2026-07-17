@@ -1,5 +1,5 @@
 import { createPageMetadata } from "@/lib/metadata";
-import { VisualAsset } from "@/components/site/visual-asset";
+import { LazyVideoVisual } from "@/components/site/lazy-video-visual";
 import { Sparkles } from "lucide-react";
 
 const architectureItems = [
@@ -47,7 +47,11 @@ export default function ArchitecturePage() {
           </div>
         </div>
         <div className="flex-1">
-          <VisualAsset asset="workflowJourney" priority />
+          <LazyVideoVisual
+            label="System View"
+            posterSrc="/webmayestro-visuals/video-poster-bright-brain-workflow.jpg"
+            videoSrc="/videos/Futuristic_live_wallpaper_AI_brain_202607101408.mp4"
+          />
         </div>
       </section>
 

@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 test.describe("Homepage", () => {
   test("should render the homepage with correct title", async ({ page }) => {
@@ -9,7 +9,9 @@ test.describe("Homepage", () => {
   test("should have hero section with correct headline", async ({ page }) => {
     await page.goto("/");
     await expect(
-      page.getByText("AI Front Desk Automation for Service Businesses"),
+      page.getByRole("heading", {
+        name: /AI Front Desk Automation for Service Businesses/i,
+      }),
     ).toBeVisible();
   });
 });

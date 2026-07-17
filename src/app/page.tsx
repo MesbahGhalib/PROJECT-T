@@ -9,10 +9,8 @@ import Link from "next/link";
 
 import { DashboardPreview } from "@/components/site/dashboard-preview";
 import { DemoPreview } from "@/components/site/demo-preview";
-import {
-  VisualAsset,
-  VisualFeatureSection,
-} from "@/components/site/visual-asset";
+import { HeroVideoBackground } from "@/components/site/hero-video-background";
+import { VisualFeatureSection } from "@/components/site/visual-asset";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { publicCompanyProfile } from "@/config/company";
@@ -49,46 +47,51 @@ const roadmapPreview = [
 export default function Home() {
   return (
     <div className="pb-16">
-      <section className="mx-auto flex w-full max-w-7xl flex-col gap-12 px-4 pt-14 pb-10 sm:px-6 lg:flex-row lg:items-center lg:px-8 lg:pt-20 lg:pb-16">
-        <div className="max-w-3xl flex-1 space-y-8">
-          <div className="inline-flex items-center gap-2 rounded-full border border-sky-500/20 bg-sky-500/10 px-4 py-2 text-sm font-medium text-sky-700 dark:text-sky-300">
-            <Sparkles className="size-4" aria-hidden="true" />
-            Bootstrapped MVP
-          </div>
-          <div className="space-y-5">
-            <h1 className="text-foreground max-w-4xl text-4xl font-semibold tracking-tight text-balance sm:text-5xl lg:text-6xl">
-              AI Front Desk Automation for Service Businesses
-            </h1>
-            <p className="text-muted-foreground max-w-3xl text-lg leading-8 sm:text-xl">
-              WebMayestro helps service businesses capture leads, book
-              appointments, and automate customer follow-ups from one simple
-              dashboard.
+      <section className="relative isolate overflow-hidden border-b border-sky-400/15 bg-slate-950">
+        <HeroVideoBackground
+          posterSrc="/webmayestro-visuals/video-poster-homepage-brain.jpg"
+          videoSrc="/videos/hero-loop.mp4"
+        />
+        <div
+          className="absolute inset-0 -z-20 bg-[radial-gradient(circle_at_54%_48%,rgba(14,165,233,0.04),transparent_23%),linear-gradient(90deg,rgba(2,6,23,0.97)_0%,rgba(2,6,23,0.84)_24%,rgba(2,6,23,0.26)_42%,rgba(2,6,23,0.08)_66%,rgba(2,6,23,0.28)_100%)]"
+          aria-hidden="true"
+        />
+        <div
+          className="absolute inset-0 -z-10 bg-[linear-gradient(rgba(125,211,252,0.06)_1px,transparent_1px),linear-gradient(90deg,rgba(125,211,252,0.05)_1px,transparent_1px)] bg-[size:48px_48px]"
+          aria-hidden="true"
+        />
+        <div className="mx-auto flex min-h-[calc(100svh-5rem)] w-full max-w-[2048px] px-4 pt-16 pb-14 sm:px-6 lg:items-center lg:px-28 lg:pt-24 lg:pb-20">
+          <div className="max-w-xl space-y-7 lg:max-w-[30rem]">
+            <div className="inline-flex items-center gap-2 rounded-full border border-sky-300/30 bg-sky-300/10 px-4 py-2 text-sm font-medium text-sky-100 shadow-lg shadow-sky-950/30 backdrop-blur">
+              <Sparkles className="size-4" aria-hidden="true" />
+              Bootstrapped MVP
+            </div>
+            <div className="space-y-5">
+              <h1 className="max-w-3xl text-4xl font-semibold tracking-tight text-balance text-white sm:text-5xl lg:text-[3.05rem] lg:leading-[1.04]">
+                AI Front Desk Automation for Service Businesses
+              </h1>
+              <p className="max-w-lg text-lg leading-8 text-slate-200 sm:text-xl">
+                WebMayestro helps service businesses capture leads, book
+                appointments, and automate customer follow-ups from one simple
+                dashboard.
+              </p>
+            </div>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Button asChild size="lg">
+                <Link href="/beta#early-access-form">
+                  Request Early Access
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
+              </Button>
+              <Button asChild variant="secondary" size="lg">
+                <Link href="/demo">Try Interactive Demo</Link>
+              </Button>
+            </div>
+            <p className="text-sm leading-7 text-slate-300">
+              Bootstrapped MVP - Built for clinics, salons, coaching centers,
+              repair shops, and local service teams
             </p>
           </div>
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <Button asChild size="lg">
-              <Link href="/beta#early-access-form">
-                Request Early Access
-                <ArrowRight className="size-4" aria-hidden="true" />
-              </Link>
-            </Button>
-            <Button asChild variant="secondary" size="lg">
-              <Link href="/demo">Try Interactive Demo</Link>
-            </Button>
-          </div>
-          <p className="text-muted-foreground text-sm leading-7">
-            Bootstrapped MVP · Built for clinics, salons, coaching centers,
-            repair shops, and local service teams
-          </p>
-        </div>
-
-        <div className="flex-1">
-          <VisualAsset
-            asset="heroDashboard"
-            priority
-            sizes="(max-width: 1024px) 100vw, 50vw"
-            className="shadow-sky-950/50"
-          />
         </div>
       </section>
 

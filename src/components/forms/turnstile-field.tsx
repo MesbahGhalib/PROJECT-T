@@ -1,9 +1,17 @@
 "use client";
 
 import Script from "next/script";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { FormKind } from "@/lib/forms/protection";
+
+export type TurnstileFieldStatus =
+  | "unconfigured"
+  | "loading"
+  | "ready"
+  | "verified"
+  | "expired"
+  | "error";
 
 interface TurnstileApi {
   render(
@@ -29,13 +37,23 @@ declare global {
 export function TurnstileField({
   action,
   onTokenChange,
+  onStatusChange,
 }: {
   action: FormKind;
   onTokenChange: (token: string) => void;
+  onStatusChange?: (status: TurnstileFieldStatus) => void;
 }) {
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
   const containerRef = useRef<HTMLDivElement>(null);
   const [scriptReady, setScriptReady] = useState(false);
+  const [status, setStatus] = useState<TurnstileFieldStatus>(
+    siteKey ? "loading" : "unconfigured",
+  );
+
+  const updateStatus = useCallback((nextStatus: TurnstileFieldStatus) => {
+    setStatus(nextStatus);
+    onStatusChange?.(nextStatus);
+  }, [onStatusChange]);
 
   useEffect(() => {
     if (
@@ -47,17 +65,27 @@ export function TurnstileField({
       return;
     }
 
+    updateStatus("ready");
     const widgetId = window.turnstile.render(containerRef.current, {
       sitekey: siteKey,
       action,
       theme: "auto",
-      callback: onTokenChange,
-      "expired-callback": () => onTokenChange(""),
-      "error-callback": () => onTokenChange(""),
+      callback: (token) => {
+        onTokenChange(token);
+        updateStatus("verified");
+      },
+      "expired-callback": () => {
+        onTokenChange("");
+        updateStatus("expired");
+      },
+      "error-callback": () => {
+        onTokenChange("");
+        updateStatus("error");
+      },
     });
 
     return () => window.turnstile?.remove(widgetId);
-  }, [action, onTokenChange, scriptReady, siteKey]);
+  }, [action, onTokenChange, scriptReady, siteKey, updateStatus]);
 
   if (!siteKey) {
     return (
@@ -83,7 +111,13 @@ export function TurnstileField({
         aria-label="Spam protection check"
       />
       <p className="text-muted-foreground text-xs">
-        This spam check is provided by Cloudflare Turnstile.
+        {status === "verified"
+          ? "Security check complete. You can ask Lumi now."
+          : status === "expired"
+            ? "Security check expired. Please wait a moment and try again."
+            : status === "error"
+              ? "Security check could not load. Refresh the page or try again."
+              : "Preparing a quick security check before Lumi replies."}
       </p>
     </div>
   );

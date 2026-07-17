@@ -8,7 +8,7 @@ test("request early access navigation and validation work", async ({
     .getByRole("link", { name: "Request Early Access" })
     .first()
     .click();
-  await expect(page).toHaveURL(/\/beta$/);
+  await expect(page).toHaveURL(/\/beta(?:#|$)/);
   await page.getByRole("button", { name: "Join Waitlist" }).click();
   await expect(
     page.getByText("Name is required", { exact: true }),
@@ -79,7 +79,7 @@ test("custom 404 renders a recovery link", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "We could not find that page.",
   );
-  await expect(page.getByRole("link", { name: /home/i })).toBeVisible();
+  await expect(page.getByRole("link", { name: /home/i }).first()).toBeVisible();
 });
 
 test("all internal links resolve without errors", async ({ page, request }) => {

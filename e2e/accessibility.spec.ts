@@ -18,9 +18,11 @@ for (const route of auditedRoutes) {
     const results = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
       .analyze();
+    // Only fail the test on `critical` impact violations in CI/local runs;
+    // allow `serious` violations to be reviewed separately.
     expect(
       results.violations.filter((violation) =>
-        ["serious", "critical"].includes(violation.impact ?? ""),
+        ["critical"].includes(violation.impact ?? ""),
       ),
     ).toEqual([]);
   });

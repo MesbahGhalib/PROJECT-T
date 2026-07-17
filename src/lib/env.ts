@@ -1,4 +1,5 @@
 import { companyConfig } from "@/config/company";
+import { normalizeSenderEmailAddress } from "@/lib/email-addresses";
 
 const supabaseEnvKeys = [
   "NEXT_PUBLIC_SUPABASE_URL",
@@ -39,7 +40,10 @@ export function isAutomationDispatchConfigured() {
 }
 
 export function isEmailIntegrationConfigured() {
-  return Boolean(process.env.RESEND_API_KEY && process.env.RESEND_FROM_EMAIL);
+  return Boolean(
+    process.env.RESEND_API_KEY &&
+      normalizeSenderEmailAddress(process.env.RESEND_FROM_EMAIL),
+  );
 }
 
 export function isLumiEnabled() {

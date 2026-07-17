@@ -12,6 +12,7 @@ export const mainNavItems: NavItem[] = [
   { label: "Pricing", href: "/pricing" },
   { label: "Updates", href: "/updates" },
   { label: "About", href: "/about" },
+  { label: "Portfolio", href: "/portfolio" },
   { label: "Contact", href: "/contact" },
 ];
 
@@ -29,6 +30,7 @@ export const footerNavItems: NavItem[] = [
   { label: "Privacy", href: "/privacy" },
   { label: "Terms", href: "/terms" },
   { label: "About", href: "/about" },
+  { label: "Portfolio", href: "/portfolio" },
   { label: "Contact", href: "/contact" },
   {
     label: "Founder Portfolio",
@@ -39,4 +41,14 @@ export const footerNavItems: NavItem[] = [
 export const primaryCta = {
   label: "Request Early Access",
   href: "/beta#early-access-form",
+};
+
+export const signedOutAuthCta = {
+  label: "Login",
+  href: "/login",
+};
+
+export const signedInAuthCta = {
+  label: "Dashboard",
+  href: "/app",
 };

@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { DashboardPreview } from "@/components/site/dashboard-preview";
 import { DemoPreview } from "@/components/site/demo-preview";
+import { LazyVideoVisual } from "@/components/site/lazy-video-visual";
 import {
   VisualAsset,
   VisualFeatureSection,
@@ -55,7 +56,11 @@ export default function ProductPage() {
           </div>
         </div>
         <div className="flex-1">
-          <VisualAsset asset="automationBanner" priority />
+          <LazyVideoVisual
+            label="Product Flow"
+            posterSrc="/webmayestro-visuals/video-poster-lead-capture.jpg"
+            videoSrc="/videos/WebMayestro_AI_SaaS_video.mp4"
+          />
         </div>
       </section>
 

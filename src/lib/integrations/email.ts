@@ -1,6 +1,11 @@
 import "server-only";
 
 import { getCurrentOrganizationId } from "@/lib/auth/organization";
+import {
+  isEnabledFlag,
+  normalizeMailboxEmailAddress,
+  normalizeSenderEmailAddress,
+} from "@/lib/email-addresses";
 import { env } from "@/lib/env";
 import { createServiceClient } from "@/lib/supabase";
 
@@ -49,15 +54,27 @@ export interface ResolvedEmailIntegrationSettings {
   source: "integration" | "environment" | "missing";
 }
 
-function normalizeEmailAddress(value: string | null | undefined) {
-  const trimmed = value?.trim() ?? "";
-  return trimmed || null;
-}
-
 function normalizeProviderSlug(
   value: string | null | undefined,
 ): EmailProviderSlug {
   return value?.trim().toLowerCase() === "resend" ? "resend" : "resend";
+}
+
+function getEmailErrorClass(error: unknown) {
+  if (error instanceof DOMException && error.name === "TimeoutError") {
+    return "email_timeout";
+  }
+
+  if (error instanceof Error && error.name) {
+    const normalizedName = error.name
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "_")
+      .replace(/^_+|_+$/g, "");
+    return normalizedName ? `email_${normalizedName}` : "unknown_email_error";
+  }
+
+  return "unknown_email_error";
 }
 
 export async function loadOrganizationEmailIntegration(
@@ -105,9 +122,11 @@ export async function upsertOrganizationEmailIntegration(input: {
         organization_id: input.organizationId,
         provider_slug: "resend",
         enabled: input.enabled,
-        from_email: normalizeEmailAddress(input.fromEmail),
-        reply_to_email: normalizeEmailAddress(input.replyToEmail),
-        notification_email: normalizeEmailAddress(input.notificationEmail),
+        from_email: normalizeSenderEmailAddress(input.fromEmail),
+        reply_to_email: normalizeMailboxEmailAddress(input.replyToEmail),
+        notification_email: normalizeMailboxEmailAddress(
+          input.notificationEmail,
+        ),
       },
       { onConflict: "organization_id" },
     )
@@ -124,12 +143,12 @@ export async function upsertOrganizationEmailIntegration(input: {
 export async function resolveTenantEmailIntegrationSettings(
   organizationId?: string,
 ): Promise<ResolvedEmailIntegrationSettings> {
-  const envFromEmail = normalizeEmailAddress(env.RESEND_FROM_EMAIL);
-  const envNotificationEmail = normalizeEmailAddress(
+  const envFromEmail = normalizeSenderEmailAddress(env.RESEND_FROM_EMAIL);
+  const envNotificationEmail = normalizeMailboxEmailAddress(
     env.RESEND_NOTIFICATION_EMAIL,
   );
   const environmentEnabled = Boolean(
-    env.RESEND_API_KEY && envFromEmail && env.RESEND_ENABLE_EMAIL === "true",
+    env.RESEND_API_KEY && envFromEmail && isEnabledFlag(env.RESEND_ENABLE_EMAIL),
   );
 
   if (!organizationId) {
@@ -160,10 +179,12 @@ export async function resolveTenantEmailIntegrationSettings(
     organization_id: organizationId,
     provider_slug: normalizeProviderSlug(integration.provider_slug),
     enabled: environmentEnabled && integration.enabled,
-    from_email: integration.from_email?.trim() || envFromEmail || "",
-    reply_to_email: integration.reply_to_email?.trim() || null,
+    from_email:
+      normalizeSenderEmailAddress(integration.from_email) ?? envFromEmail ?? "",
+    reply_to_email: normalizeMailboxEmailAddress(integration.reply_to_email),
     notification_email:
-      integration.notification_email?.trim() || envNotificationEmail,
+      normalizeMailboxEmailAddress(integration.notification_email) ??
+      envNotificationEmail,
     source: "integration",
   };
 }
@@ -221,7 +242,8 @@ export async function sendTenantEmailNotification(input: {
   const fetchImpl = input.fetchImpl ?? fetch;
   const timeoutMs = input.timeoutMs ?? 5_000;
   const fromEmail = settings.from_email.trim();
-  const destination = input.recipientEmail.trim();
+  const normalizedRecipient = normalizeMailboxEmailAddress(input.recipientEmail);
+  const destination = normalizedRecipient ?? "invalid-recipient";
 
   if (!settings.enabled) {
     await logEmailDeliveryAttempt({
@@ -234,6 +256,24 @@ export async function sendTenantEmailNotification(input: {
       last_error: "email_disabled",
     });
     return { status: "skipped" as const, attempts: 0, destination };
+  }
+
+  if (!normalizedRecipient) {
+    await logEmailDeliveryAttempt({
+      organization_id: settings.organization_id,
+      provider_slug: settings.provider_slug,
+      recipient_email: destination,
+      subject: input.subject,
+      status: "skipped",
+      attempts: 0,
+      last_error: "email_recipient_invalid",
+    });
+    return {
+      status: "skipped" as const,
+      attempts: 0,
+      destination,
+      error: "email_recipient_invalid",
+    };
   }
 
   if (!env.RESEND_API_KEY || !fromEmail) {
@@ -259,11 +299,14 @@ export async function sendTenantEmailNotification(input: {
       },
       body: JSON.stringify({
         from: fromEmail,
-        to: destination,
+        to: normalizedRecipient,
         subject: input.subject,
         text: input.text,
         html: input.html,
-        reply_to: input.replyTo ?? settings.reply_to_email ?? undefined,
+        reply_to:
+          normalizeMailboxEmailAddress(input.replyTo) ??
+          settings.reply_to_email ??
+          undefined,
       }),
       signal: AbortSignal.timeout(timeoutMs),
       cache: "no-store",
@@ -319,8 +362,7 @@ export async function sendTenantEmailNotification(input: {
     });
     return { status: "sent" as const, attempts: 1, destination };
   } catch (error) {
-    const errorMessage =
-      error instanceof Error ? error.message : "unknown_email_error";
+    const errorMessage = getEmailErrorClass(error);
     await logEmailDeliveryAttempt({
       organization_id: settings.organization_id,
       provider_slug: settings.provider_slug,

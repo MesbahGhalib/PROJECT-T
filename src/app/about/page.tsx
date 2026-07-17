@@ -56,15 +56,20 @@ export default function AboutPage() {
           </article>
         </div>
         <div className="mt-6">
-          <Button asChild variant="secondary">
-            <Link
-              href={publicCompanyProfile.founderPortfolioUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              View Founder Portfolio
-            </Link>
-          </Button>
+          <div className="flex flex-wrap gap-3">
+            <Button asChild variant="secondary">
+              <Link href="/portfolio">View WordPress Portfolio</Link>
+            </Button>
+            <Button asChild variant="ghost">
+              <Link
+                href={publicCompanyProfile.founderPortfolioUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Open Founder Site
+              </Link>
+            </Button>
+          </div>
         </div>
       </section>
     </div>

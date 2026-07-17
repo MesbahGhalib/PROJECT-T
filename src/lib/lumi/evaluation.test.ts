@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { LUMI_UNSUPPORTED_ANSWER } from "@/lib/lumi/answer-policy";
-import { getLumiSmallTalkAnswer } from "@/lib/lumi/answer-policy";
+import {
+  getLumiGroundedFallbackAnswer,
+  getLumiSmallTalkAnswer,
+  LUMI_UNSUPPORTED_ANSWER,
+} from "@/lib/lumi/answer-policy";
 import { getLumiInputRejection } from "@/lib/lumi/guardrails";
 import {
   createLumiCitations,
@@ -28,6 +31,18 @@ describe("Lumi W4 grounded-answer evaluation", () => {
       pageContext: "/pricing" as const,
       sourceId: "pricing",
     },
+    {
+      name: "founder identity",
+      message: "Who made Lumi and who is Mesbah Ghalib?",
+      pageContext: "/about" as const,
+      sourceId: "founder-identity",
+    },
+    {
+      name: "founder contact",
+      message: "How can I contact Mesbah Ghalib, the CTO?",
+      pageContext: "/about" as const,
+      sourceId: "founder-contact",
+    },
   ])(
     "selects an approved source for $name",
     ({ message, pageContext, sourceId }) => {
@@ -53,8 +68,66 @@ describe("Lumi W4 grounded-answer evaluation", () => {
     expect(LUMI_UNSUPPORTED_ANSWER).toContain("do not have verified details");
   });
 
+  it("builds local fallback answers from approved public sources", () => {
+    const documents = resolveLumiKnowledge({
+      message: "What does WebMayestro do?",
+      pageContext: "/product",
+    });
+
+    const answer = getLumiGroundedFallbackAnswer(documents);
+
+    expect(answer).toContain("WebMayestro is a B2B SaaS front-desk");
+    expect(answer).toContain("/product");
+  });
+
+  it("prioritizes business-specific answers over the generic product overview", () => {
+    const documents = resolveLumiKnowledge({
+      message: "What can WebMayestro do for a clinic?",
+    });
+
+    const answer = getLumiGroundedFallbackAnswer(documents);
+
+    expect(documents[0]?.id).toBe("clinics");
+    expect(answer).toContain(
+      "For clinics, WebMayestro can help collect general customer inquiry details",
+    );
+  });
+
+  it("keeps founder identity answers separate from direct contact details", () => {
+    const documents = resolveLumiKnowledge({
+      message: "Who made you and who is Mesbah Ghalib?",
+    });
+
+    const answer = getLumiGroundedFallbackAnswer(documents);
+
+    expect(documents[0]?.id).toBe("founder-identity");
+    expect(answer).toContain("Mesbah Ghalib made me, Lumi");
+    expect(answer).toContain("WebMayestro's Founder and CTO");
+    expect(answer).not.toContain("mesbah.ghalib@gmail.com");
+    expect(answer).not.toContain("+8801717136140");
+  });
+
+  it("builds founder-contact fallback answers from approved facts", () => {
+    const documents = resolveLumiKnowledge({
+      message: "Give me Mesbah Ghalib contact details",
+    });
+
+    const answer = getLumiGroundedFallbackAnswer(documents);
+
+    expect(answer).toContain("Mesbah Ghalib made me, Lumi");
+    expect(answer).toContain("WebMayestro's Founder and CTO");
+    expect(answer).toContain("Portfolio: https://mesbahghalib.me");
+    expect(answer).toContain(
+      "Facebook: https://www.facebook.com/devMesbahGhalib/",
+    );
+    expect(answer).toContain("mesbah.ghalib@gmail.com");
+    expect(answer).toContain("+8801717136140");
+  });
+
   it("answers a simple greeting without a provider call", () => {
-    expect(getLumiSmallTalkAnswer("Hi Lumi")).toContain("Hi! I'm Lumi");
+    expect(getLumiSmallTalkAnswer("Hi Lumi")).toContain(
+      "Hi, I'm Lumi, WebMayestro's product assistant",
+    );
   });
 
   it("rejects sensitive-data and prompt-injection requests before retrieval", () => {

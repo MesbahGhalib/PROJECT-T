@@ -108,4 +108,91 @@ describe("tenant email integration", () => {
       expect.objectContaining({ method: "POST" }),
     );
   });
+
+  it("does not call Resend for invalid recipients", async () => {
+    const select = vi.fn().mockReturnValue({
+      eq: () => ({
+        maybeSingle: async () => ({
+          data: {
+            organization_id: "org-1",
+            provider_slug: "resend",
+            enabled: true,
+            from_email: "WebMayestro <noreply@example.com>",
+            reply_to_email: null,
+            notification_email: "alerts@example.com",
+          },
+          error: null,
+        }),
+      }),
+    });
+    const insert = vi.fn().mockResolvedValue({ error: null });
+    mocks.from.mockReturnValue({ select, insert });
+
+    const result = await sendTenantEmailNotification({
+      organizationId: "org-1",
+      recipientEmail: "not-an-email",
+      subject: "Test email",
+      text: "Hello from WebMayestro",
+      fetchImpl: mocks.fetch,
+    });
+
+    expect(result).toEqual(
+      expect.objectContaining({
+        status: "skipped",
+        error: "email_recipient_invalid",
+      }),
+    );
+    expect(mocks.fetch).not.toHaveBeenCalled();
+    expect(insert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        recipient_email: "invalid-recipient",
+        status: "skipped",
+        last_error: "email_recipient_invalid",
+      }),
+    );
+  });
+
+  it("sanitizes thrown provider errors", async () => {
+    const select = vi.fn().mockReturnValue({
+      eq: () => ({
+        maybeSingle: async () => ({
+          data: {
+            organization_id: "org-1",
+            provider_slug: "resend",
+            enabled: true,
+            from_email: "WebMayestro <noreply@example.com>",
+            reply_to_email: null,
+            notification_email: "alerts@example.com",
+          },
+          error: null,
+        }),
+      }),
+    });
+    const insert = vi.fn().mockResolvedValue({ error: null });
+    mocks.from.mockReturnValue({ select, insert });
+    mocks.fetch.mockRejectedValue(
+      new Error("network failure with resend-secret"),
+    );
+
+    const result = await sendTenantEmailNotification({
+      organizationId: "org-1",
+      recipientEmail: "customer@example.com",
+      subject: "Test email",
+      text: "Hello from WebMayestro",
+      fetchImpl: mocks.fetch,
+    });
+
+    expect(result).toEqual(
+      expect.objectContaining({
+        status: "failed",
+        error: "email_error",
+      }),
+    );
+    expect(insert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        status: "failed",
+        last_error: "email_error",
+      }),
+    );
+  });
 });

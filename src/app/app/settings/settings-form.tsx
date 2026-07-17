@@ -3,7 +3,10 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useActionState } from "react";
-import { updateTenantAutomationSettingsAction } from "./actions";
+import {
+  sendTenantAutomationTestAction,
+  updateTenantAutomationSettingsAction,
+} from "./actions";
 import {
   defaultTenantAutomationSettingsState,
   type TenantAutomationSettingsState,
@@ -22,6 +25,11 @@ export function TenantAutomationSettingsForm({
 }: TenantAutomationSettingsFormProps) {
   const [state, formAction, pending] = useActionState(
     updateTenantAutomationSettingsAction,
+    defaultTenantAutomationSettingsState satisfies TenantAutomationSettingsState,
+  );
+
+  const [testState, testAction, testPending] = useActionState(
+    sendTenantAutomationTestAction,
     defaultTenantAutomationSettingsState satisfies TenantAutomationSettingsState,
   );
 
@@ -71,6 +79,15 @@ export function TenantAutomationSettingsForm({
         {pending ? "Saving..." : "Save settings"}
       </Button>
 
+      <Button
+        type="button"
+        onClick={() => testAction()}
+        variant="secondary"
+        disabled={testPending}
+      >
+        {testPending ? "Sending test..." : "Send test event"}
+      </Button>
+
       {state.message ? (
         <p
           role="status"
@@ -81,6 +98,19 @@ export function TenantAutomationSettingsForm({
           }`}
         >
           {state.message}
+        </p>
+      ) : null}
+
+      {testState.message ? (
+        <p
+          role="status"
+          className={`text-sm ${
+            testState.success
+              ? "text-green-700 dark:text-green-300"
+              : "text-destructive"
+          }`}
+        >
+          {testState.message}
         </p>
       ) : null}
     </form>

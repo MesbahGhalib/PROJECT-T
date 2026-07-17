@@ -6,6 +6,10 @@ playwright-report
 test-results
 coverage
 .env*
+APIKEY.MD
+vercel_*.json
+deployments*.json
+promote.json
 Images
 stitch_webmayestro_visual_identity_suite
 temp-foundation

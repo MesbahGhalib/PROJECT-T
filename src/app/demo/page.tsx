@@ -1,7 +1,5 @@
-import {
-  VisualFeatureSection,
-  VisualAsset,
-} from "@/components/site/visual-asset";
+import { VisualFeatureSection } from "@/components/site/visual-asset";
+import { LazyVideoVisual } from "@/components/site/lazy-video-visual";
 import { createPageMetadata } from "@/lib/metadata";
 import { Sparkles } from "lucide-react";
 import { DemoContent } from "./demo-content";
@@ -35,7 +33,12 @@ export default function DemoPage() {
           </div>
         </div>
         <div className="flex-1">
-          <VisualAsset asset="workflowJourney" priority />
+          <LazyVideoVisual
+            label="Demo Loop"
+            posterSrc="/webmayestro-visuals/video-poster-lead-capture.jpg"
+            startTime={2}
+            videoSrc="/videos/WebMayestro_AI_SaaS_video_202607101339.mp4"
+          />
         </div>
       </section>
 

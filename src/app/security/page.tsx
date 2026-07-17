@@ -1,6 +1,6 @@
 import { ShieldCheck, Sparkles } from "lucide-react";
 
-import { VisualAsset } from "@/components/site/visual-asset";
+import { LazyVideoVisual } from "@/components/site/lazy-video-visual";
 import { createPageMetadata } from "@/lib/metadata";
 
 export const metadata = createPageMetadata({
@@ -28,7 +28,11 @@ export default function SecurityPage() {
           </div>
         </div>
         <div className="flex-1">
-          <VisualAsset asset="trustSecurity" priority />
+          <LazyVideoVisual
+            label="Trust Layer"
+            posterSrc="/webmayestro-visuals/video-poster-security-brain.jpg"
+            videoSrc="/videos/Futuristic_live_wallpaper_AI_brain_202607101414.mp4"
+          />
         </div>
       </section>
 

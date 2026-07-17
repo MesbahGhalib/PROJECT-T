@@ -33,5 +33,10 @@ export default defineConfig({
     command: "npm run dev",
     url: "http://localhost:3000",
     reuseExistingServer: !process.env.CI,
+    env: {
+      // When running E2E via Playwright, disable Lottie WASM loads to avoid
+      // network/WASM errors in the test environment.
+      NEXT_PUBLIC_DISABLE_LOTTIE: "1",
+    },
   },
 });

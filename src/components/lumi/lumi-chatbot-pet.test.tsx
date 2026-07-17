@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { LumiChatbotPet } from "./lumi-chatbot-pet";
+import { LumiAnswerText, LumiChatbotPet } from "./lumi-chatbot-pet";
 
 vi.mock("@lottiefiles/dotlottie-web", () => ({
   DotLottie: class {
@@ -40,5 +40,31 @@ describe("LumiChatbotPet", () => {
     fireEvent.keyDown(window, { key: "Escape" });
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("renders Lumi contact details as safe clickable links", () => {
+    render(
+      <p>
+        <LumiAnswerText>
+          {
+            "Portfolio: https://mesbahghalib.me\nPhone: +8801717136140\nEmail: mesbah.ghalib@gmail.com\nGeneral: /contact."
+          }
+        </LumiAnswerText>
+      </p>,
+    );
+
+    expect(
+      screen.getByRole("link", { name: "https://mesbahghalib.me" }),
+    ).toHaveAttribute("href", "https://mesbahghalib.me");
+    expect(
+      screen.getByRole("link", { name: "+8801717136140" }),
+    ).toHaveAttribute("href", "tel:+8801717136140");
+    expect(
+      screen.getByRole("link", { name: "mesbah.ghalib@gmail.com" }),
+    ).toHaveAttribute("href", "mailto:mesbah.ghalib@gmail.com");
+    expect(screen.getByRole("link", { name: "/contact" })).toHaveAttribute(
+      "href",
+      "/contact",
+    );
   });
 });

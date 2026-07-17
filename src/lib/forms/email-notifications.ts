@@ -1,6 +1,8 @@
 import "server-only";
 
 import { publicCompanyProfile } from "@/config/company";
+import { normalizeMailboxEmailAddress } from "@/lib/email-addresses";
+import { env } from "@/lib/env";
 import { sendTenantEmailNotification } from "@/lib/integrations/email";
 import type {
   ContactMessageInput,
@@ -8,12 +10,49 @@ import type {
   WaitlistInput,
 } from "@/lib/validations";
 
-const notificationRecipients = Array.from(
-  new Set([
-    publicCompanyProfile.publicEmail,
-    publicCompanyProfile.businessEmail,
-  ]),
-);
+interface DemoInquiryNotificationValues {
+  customerName: string;
+  email?: string | null;
+  phone?: string | null;
+  message: string;
+  businessType: string;
+}
+
+interface DemoAppointmentNotificationValues {
+  leadId: string;
+  appointmentDate: string;
+  appointmentTime: string;
+  service: string;
+  sessionId?: string | null;
+}
+
+export function getNotificationRecipients() {
+  const configuredNotificationEmail = normalizeMailboxEmailAddress(
+    env.RESEND_NOTIFICATION_EMAIL,
+  );
+  const isResendTestingSender = env.RESEND_FROM_EMAIL?.toLowerCase().includes(
+    "onboarding@resend.dev",
+  );
+
+  if (isResendTestingSender && configuredNotificationEmail) {
+    return [configuredNotificationEmail];
+  }
+
+  return Array.from(
+    new Set(
+      [
+        publicCompanyProfile.publicEmail,
+        publicCompanyProfile.businessEmail,
+        publicCompanyProfile.founderContactEmail,
+        configuredNotificationEmail,
+      ]
+        .map((recipientEmail) => normalizeMailboxEmailAddress(recipientEmail))
+        .filter((recipientEmail): recipientEmail is string =>
+          Boolean(recipientEmail),
+        ),
+    ),
+  );
+}
 
 function escapeHtml(value: string) {
   return value
@@ -75,12 +114,15 @@ async function notifyRecipients(input: {
   subject: string;
   text: string;
   html: string;
-  replyTo: string;
+  replyTo?: string | null;
 }) {
-  await Promise.allSettled(
-    notificationRecipients.map((recipientEmail) =>
+  const recipients = getNotificationRecipients();
+  const results = await Promise.allSettled(
+    recipients.map((recipientEmail) =>
       sendTenantEmailNotification({
-        organizationId: input.organizationId,
+        // Public site forms must use the site-level Resend setup. A disabled
+        // workspace integration should not silence owner notifications.
+        organizationId: undefined,
         recipientEmail,
         subject: input.subject,
         text: input.text,
@@ -89,6 +131,23 @@ async function notifyRecipients(input: {
       }),
     ),
   );
+  const sentCount = results.filter(
+    (result) =>
+      result.status === "fulfilled" && result.value?.status === "sent",
+  ).length;
+
+  if (sentCount === 0) {
+    console.warn("Form notification did not send to any recipient", {
+      subject: input.subject,
+      recipient_count: recipients.length,
+      attempted_count: results.length,
+      statuses: results.map((result) =>
+        result.status === "fulfilled"
+          ? (result.value?.status ?? "unknown")
+          : "rejected",
+      ),
+    });
+  }
 }
 
 export async function notifyWaitlistSubmission(input: {
@@ -166,5 +225,59 @@ export async function notifyContactSubmission(input: {
     text,
     html,
     replyTo: input.values.email,
+  });
+}
+
+export async function notifyDemoInquirySubmission(input: {
+  id: string;
+  values: DemoInquiryNotificationValues;
+  organizationId?: string | null;
+  sessionId?: string | null;
+}) {
+  const { text, html } = buildNotificationBody({
+    title: "New interactive demo inquiry",
+    recordId: input.id,
+    fields: {
+      customer_name: input.values.customerName,
+      email: input.values.email,
+      phone: input.values.phone,
+      business_type: input.values.businessType,
+      message: input.values.message,
+      demo_session_id: input.sessionId,
+    },
+  });
+
+  await notifyRecipients({
+    organizationId: input.organizationId ?? undefined,
+    subject: "[WebMayestro] New interactive demo inquiry",
+    text,
+    html,
+    replyTo: input.values.email,
+  });
+}
+
+export async function notifyDemoAppointmentSubmission(input: {
+  id: string;
+  values: DemoAppointmentNotificationValues;
+  organizationId?: string | null;
+}) {
+  const { text, html } = buildNotificationBody({
+    title: "New demo appointment booking",
+    recordId: input.id,
+    fields: {
+      lead_id: input.values.leadId,
+      appointment_date: input.values.appointmentDate,
+      appointment_time: input.values.appointmentTime,
+      service: input.values.service,
+      demo_session_id: input.values.sessionId,
+    },
+  });
+
+  await notifyRecipients({
+    organizationId: input.organizationId ?? undefined,
+    subject: "[WebMayestro] New demo appointment booking",
+    text,
+    html,
+    replyTo: null,
   });
 }

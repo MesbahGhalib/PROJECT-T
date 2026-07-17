@@ -1,7 +1,8 @@
 "use client";
 
+import { Bot, MessageCircle, Send, X } from "lucide-react";
 import Link from "next/link";
-import { Bot, Send, X } from "lucide-react";
+import { usePathname } from "next/navigation";
 import {
   type FormEvent,
   type ReactNode,
@@ -13,9 +14,36 @@ import {
 } from "react";
 
 import { TurnstileField } from "@/components/forms/turnstile-field";
+import type { TurnstileFieldStatus } from "@/components/forms/turnstile-field";
 import { cn } from "@/lib/utils";
 
 const DEFAULT_ASSET_PATH = "/assets/lottie/lumi-robot.json";
+const LUMI_CLIENT_PUBLIC_ROUTES = [
+  "/",
+  "/product",
+  "/use-cases",
+  "/use-cases/clinics",
+  "/use-cases/salons",
+  "/use-cases/coaching-centers",
+  "/use-cases/repair-shops",
+  "/use-cases/real-estate",
+  "/demo",
+  "/beta",
+  "/pricing",
+  "/contact",
+  "/architecture",
+  "/security",
+  "/data-handling",
+  "/privacy",
+  "/terms",
+  "/status",
+] as const;
+
+function isDisableLottieEnabled() {
+  return ["1", "true", "yes", "on"].includes(
+    (process.env.NEXT_PUBLIC_DISABLE_LOTTIE ?? "").trim().toLowerCase(),
+  );
+}
 
 type LumiChatbotPetProps = {
   assetPath?: string;
@@ -32,9 +60,99 @@ type LumiPlayer = {
   destroy(): void;
 };
 
+const linkableTextPattern =
+  /(https?:\/\/[^\s<>"']+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|\+\d[\d\s().-]{7,}\d|\/[A-Za-z][A-Za-z0-9/_-]*)/g;
+const trailingLinkPunctuationPattern = /[),.;:!?]+$/;
+
+function splitTrailingPunctuation(value: string) {
+  const match = value.match(trailingLinkPunctuationPattern);
+  if (!match) {
+    return { linkText: value, trailingText: "" };
+  }
+
+  return {
+    linkText: value.slice(0, -match[0].length),
+    trailingText: match[0],
+  };
+}
+
+function getLinkHref(value: string) {
+  if (value.startsWith("http://") || value.startsWith("https://")) {
+    return value;
+  }
+
+  if (value.startsWith("/")) {
+    return value;
+  }
+
+  if (value.startsWith("+")) {
+    return "tel:" + value.replace(/[^\d+]/g, "");
+  }
+
+  return "mailto:" + value;
+}
+
+function isExternalHref(href: string) {
+  return href.startsWith("http://") || href.startsWith("https://");
+}
+
+export function LumiAnswerText({ children }: { children: string }) {
+  const lines = children.split("\n");
+
+  return (
+    <>
+      {lines.map((line, lineIndex) => {
+        const nodes: ReactNode[] = [];
+        let cursor = 0;
+
+        for (const match of line.matchAll(linkableTextPattern)) {
+          const rawMatch = match[0];
+          const start = match.index ?? 0;
+          if (start > cursor) {
+            nodes.push(line.slice(cursor, start));
+          }
+
+          const { linkText, trailingText } = splitTrailingPunctuation(rawMatch);
+          const href = getLinkHref(linkText);
+          nodes.push(
+            <a
+              key={`${lineIndex}-${start}`}
+              href={href}
+              target={isExternalHref(href) ? "_blank" : undefined}
+              rel={isExternalHref(href) ? "noreferrer" : undefined}
+              className="font-medium break-words text-sky-600 underline underline-offset-2 hover:text-sky-700 dark:text-sky-300 dark:hover:text-sky-200"
+            >
+              {linkText}
+            </a>,
+          );
+          if (trailingText) {
+            nodes.push(trailingText);
+          }
+          cursor = start + rawMatch.length;
+        }
+
+        if (cursor < line.length) {
+          nodes.push(line.slice(cursor));
+        }
+
+        return (
+          <span key={lineIndex}>
+            {nodes}
+            {lineIndex < lines.length - 1 ? <br /> : null}
+          </span>
+        );
+      })}
+    </>
+  );
+}
+
 function LumiPanelPlaceholder({ close }: { close: () => void }) {
+  const pathname = usePathname();
   const [message, setMessage] = useState("");
   const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileStatus, setTurnstileStatus] =
+    useState<TurnstileFieldStatus>("loading");
+  const [turnstileRefreshKey, setTurnstileRefreshKey] = useState(0);
   const [answer, setAnswer] = useState("");
   const [error, setError] = useState("");
   const [isSending, setIsSending] = useState(false);
@@ -43,9 +161,24 @@ function LumiPanelPlaceholder({ close }: { close: () => void }) {
     [],
   );
 
+  const pageContext = LUMI_CLIENT_PUBLIC_ROUTES.includes(
+    pathname as (typeof LUMI_CLIENT_PUBLIC_ROUTES)[number],
+  )
+    ? pathname
+    : undefined;
+
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!message.trim() || !turnstileToken) return;
+    const trimmedMessage = message.trim();
+    if (!trimmedMessage) return;
+    if (!turnstileToken) {
+      setError(
+        turnstileStatus === "error"
+          ? "Lumi needs the security check to load before replying. Please refresh the page and try again."
+          : "One moment please. Lumi is finishing the security check before replying.",
+      );
+      return;
+    }
     setIsSending(true);
     setError("");
     setAnswer("");
@@ -53,13 +186,16 @@ function LumiPanelPlaceholder({ close }: { close: () => void }) {
       const response = await fetch("/api/lumi/chat", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ message, turnstileToken }),
+        body: JSON.stringify({
+          message: trimmedMessage,
+          turnstileToken,
+          pageContext,
+        }),
       });
       const text = await response.text();
       if (!response.ok) {
-        setError(
-          JSON.parse(text).message || "Lumi is temporarily unavailable.",
-        );
+        const payload = JSON.parse(text) as { message?: string };
+        setError(payload.message || "Lumi is temporarily unavailable.");
         return;
       }
       const match = text.match(/^event: complete\ndata: (.+)$/m);
@@ -72,8 +208,14 @@ function LumiPanelPlaceholder({ close }: { close: () => void }) {
       );
     } finally {
       setIsSending(false);
+      setTurnstileToken("");
+      setTurnstileStatus("loading");
+      setTurnstileRefreshKey((current) => current + 1);
     }
   };
+
+  const isSecurityCheckPending =
+    turnstileStatus === "loading" || turnstileStatus === "ready";
 
   return (
     <div className="space-y-5">
@@ -82,8 +224,8 @@ function LumiPanelPlaceholder({ close }: { close: () => void }) {
           Hi, I&apos;m Lumi.
         </p>
         <p className="text-muted-foreground text-sm leading-6">
-          I&apos;m WebMayestro&apos;s grounded guide. Ask about the product, use
-          cases, demo, pricing, security, or your next step.
+          Ask about WebMayestro&apos;s product, use cases, demo, pricing,
+          security, or the right next step for your business.
         </p>
       </div>
       <form onSubmit={submit} className="space-y-3">
@@ -95,14 +237,23 @@ function LumiPanelPlaceholder({ close }: { close: () => void }) {
           className="border-border bg-card text-foreground min-h-20 w-full resize-none rounded-lg border p-3 text-sm focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:outline-none"
           aria-label="Ask Lumi a question"
         />
-        <TurnstileField action="lumi-chat" onTokenChange={onTurnstileToken} />
+        <TurnstileField
+          key={turnstileRefreshKey}
+          action="lumi-chat"
+          onTokenChange={onTurnstileToken}
+          onStatusChange={setTurnstileStatus}
+        />
         <button
           type="submit"
-          disabled={isSending || !message.trim() || !turnstileToken}
+          disabled={isSending || !message.trim() || isSecurityCheckPending}
           className="disabled:bg-muted disabled:text-muted-foreground inline-flex w-full items-center justify-center gap-2 rounded-lg bg-sky-600 px-3 py-2.5 text-sm font-medium text-white hover:bg-sky-700"
         >
           <Send className="size-4" aria-hidden="true" />
-          {isSending ? "Thinking..." : "Ask Lumi"}
+          {isSending
+            ? "Lumi is thinking..."
+            : isSecurityCheckPending
+              ? "Preparing Lumi..."
+              : "Ask Lumi"}
         </button>
         {error ? (
           <p role="status" className="text-destructive text-sm">
@@ -111,7 +262,7 @@ function LumiPanelPlaceholder({ close }: { close: () => void }) {
         ) : null}
         {answer ? (
           <p className="border-border bg-card text-foreground rounded-lg border p-3 text-sm leading-6">
-            {answer}
+            <LumiAnswerText>{answer}</LumiAnswerText>
           </p>
         ) : null}
       </form>
@@ -148,6 +299,7 @@ export function LumiChatbotPet({
   onPanelOpen,
   renderPanel,
 }: LumiChatbotPetProps) {
+  const disableLottie = isDisableLottieEnabled();
   const [isOpen, setIsOpen] = useState(false);
   const [isReducedMotion, setIsReducedMotion] = useState(false);
   const [isAnimationReady, setIsAnimationReady] = useState(false);
@@ -176,7 +328,7 @@ export function LumiChatbotPet({
   }, []);
 
   useEffect(() => {
-    if (isReducedMotion || !canvasRef.current) {
+    if (isReducedMotion || !canvasRef.current || disableLottie) {
       return;
     }
 
@@ -188,6 +340,8 @@ export function LumiChatbotPet({
         if (cancelled || !canvasRef.current) {
           return;
         }
+
+        DotLottie.setWasmUrl("/assets/lottie/dotlottie-player.wasm");
 
         player = new DotLottie({
           autoplay: true,
@@ -229,7 +383,7 @@ export function LumiChatbotPet({
       cancelled = true;
       player?.destroy();
     };
-  }, [assetPath, isReducedMotion]);
+  }, [assetPath, disableLottie, isReducedMotion]);
 
   useEffect(() => {
     if (!isOpen) {
@@ -267,14 +421,14 @@ export function LumiChatbotPet({
   return (
     <aside
       className={cn(
-        "pointer-events-none fixed right-4 bottom-4 z-[60] flex flex-col items-end gap-3 sm:right-6 sm:bottom-6",
+        "pointer-events-none fixed right-3 bottom-[max(1rem,env(safe-area-inset-bottom))] z-[80] flex max-w-[calc(100vw-1.5rem)] flex-col items-end gap-2 sm:right-6 sm:bottom-6 sm:gap-3",
         className,
       )}
       aria-label="Lumi assistant"
     >
       {isOpen ? (
         <section
-          className="border-border bg-background pointer-events-auto w-[min(23rem,calc(100vw-2rem))] rounded-lg border p-5 shadow-2xl"
+          className="border-border bg-background pointer-events-auto max-h-[min(42rem,calc(100vh-2rem))] w-[min(24rem,calc(100vw-1.5rem))] overflow-y-auto rounded-lg border p-4 shadow-2xl sm:p-5"
           id={panelId}
           role="dialog"
           aria-modal="false"
@@ -283,7 +437,7 @@ export function LumiChatbotPet({
           <div className="mb-4 flex items-start justify-between gap-4">
             <div>
               <p className="text-xs font-semibold tracking-wide text-sky-600 uppercase dark:text-sky-400">
-                WebMayestro guide
+                WebMayestro assistant
               </p>
               <h2
                 id={panelTitleId}
@@ -311,7 +465,8 @@ export function LumiChatbotPet({
       ) : null}
 
       {!isOpen ? (
-        <span className="border-border bg-card text-foreground pointer-events-none hidden rounded-full border px-3 py-1.5 text-xs font-semibold shadow-sm sm:inline-flex">
+        <span className="border-border bg-card text-foreground pointer-events-none hidden items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold shadow-sm sm:inline-flex">
+          <MessageCircle className="size-3.5 text-sky-600 dark:text-sky-300" />
           Ask Lumi
         </span>
       ) : null}
@@ -320,7 +475,7 @@ export function LumiChatbotPet({
         ref={launcherRef}
         type="button"
         onClick={isOpen ? closePanel : openPanel}
-        className="lumi-pet-launcher border-border bg-card focus-visible:ring-offset-background focus-visible:ring-offset-background pointer-events-auto relative flex size-14 items-center justify-center overflow-hidden rounded-full border shadow-lg transition-shadow focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 focus-visible:outline-none sm:size-[4.5rem]"
+        className="lumi-pet-launcher border-border bg-card focus-visible:ring-offset-background pointer-events-auto relative flex size-16 items-center justify-center overflow-hidden rounded-full border shadow-xl transition-shadow hover:shadow-2xl focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 focus-visible:outline-none sm:size-[4.5rem]"
         aria-label={isOpen ? "Collapse Lumi chat" : "Open Lumi chat"}
         aria-expanded={isOpen}
         aria-controls={isOpen ? panelId : undefined}

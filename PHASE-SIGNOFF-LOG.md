@@ -358,3 +358,215 @@ Status values:
     invented claim.
   - Run the reviewed answer set against a configured non-production provider
     profile before enabling the public widget.
+
+### Recent actions (2026-07-14)
+
+- Ran program-level quality gates locally: `npx tsc --noEmit`, `npm run test -- --run`, `npm run test:security`, `npm run build` — all passed. Full test suite: 150 tests passed.
+- `npm run preflight:production` failed due to missing production environment variables (Supabase URL/keys, Turnstile keys, service role key, form abuse secret).
+- Added deployment guidance and Vercel environment variable template to `DEPLOYMENT-PREFLIGHT.md`.
+- Added `docs/N8N-WEBHOOK.md` and `docs/CHATBOT-TRIAGE.md` to document n8n receiver setup and Lumi triage steps.
+
+Next action: provision production Supabase and Turnstile keys, set Vercel env vars, then re-run preflight and the Lumi W4 evaluation against a non-production provider.
+
+### Recent actions (2026-07-15)
+
+- Enabled Lumi on the production site with safe grounded local fallback while leaving unverified external provider keys inactive.
+- Made the global Lumi launcher visible and usable on mobile and added page context to chat requests.
+- Reworked the footer into a responsive, production-ready footer with truthful CTAs, contact routes, and Lumi/early-access status.
+- Added deterministic fallback and route tests:
+  - `src/lib/lumi/evaluation.test.ts`
+  - `src/app/api/lumi/chat/route.test.ts`
+- Full gates passed:
+  - `npx tsc --noEmit`
+  - `npm run lint`
+  - `npm run test -- --run` (164 passed, 2 skipped)
+  - `npm run test:security`
+  - `npm run build`
+- Production deployment:
+  - Deployment ID: `dpl_HrQLxwU8roqTHPTGiL7RGpG3i9de`
+  - Alias: `https://webmayestro.tech`
+  - Active provider: NVIDIA NIM `nvidia/nemotron-3-super-120b-a12b`
+- Live verification:
+  - `npm run smoke:production` passed.
+  - `/api/health` returned `database`, `demo`, and `forms` as `ok`.
+  - Playwright mobile viewport confirmed Lumi launcher, chat panel, textarea, submit button, and footer content are visible.
+  - Direct NVIDIA provider verification returned HTTP 200 before production activation.
+
+Next action: manually test a browser chat completion with Turnstile solved on the live site.
+
+### Recent actions (2026-07-15, follow-up)
+
+- Highlighted the public auth CTA so signed-out users see `Login` and authenticated users see `Dashboard`.
+- Updated mobile navigation to show the same auth CTA.
+- Fixed live Lumi chat responsiveness by raising the chat rate limit and returning accurate protection messages.
+- Disabled the external Lottie WASM path in production to avoid blocked CDN fetches; the icon fallback remains active.
+- Changed the footer `Product`, `Company`, and `Trust` links to flex layout.
+- Removed local Vercel/deployment scratch JSON files and ignored those patterns.
+- Full gates passed:
+  - `npx tsc --noEmit`
+  - `npm run lint`
+  - `npm run test -- --run` (166 passed, 2 skipped)
+  - `npm run test:security`
+  - `npm run build`
+- Production deployment:
+  - Deployment ID: `dpl_Han8Bh3ARyeQ8JFMPBbBBAAn6HKg`
+  - Alias: `https://webmayestro.tech`
+- Live verification:
+  - `npm run smoke:production` passed.
+  - `/api/health` returned `database`, `demo`, and `forms` as `ok`.
+  - Playwright mobile chat submission returned HTTP 200 with a Lumi answer and citation.
+  - Desktop highlighted `Login` CTA is visible for signed-out users.
+  - Mobile `Login` CTA is visible in the navigation menu.
+  - Footer nav computed display is `flex`.
+
+### Recent actions (2026-07-15, mobile footer polish)
+
+- Reworked the screenshot footer section so `Product` and `Company` sit side-by-side on mobile, while `Trust` uses a compact two-column mobile layout.
+- Added mobile footer bottom padding so the Lumi launcher has reserved space near the bottom of the page.
+- Hid the mobile Lumi text pill while keeping the round chat launcher visible.
+- Fixed reset-password prerender robustness when local Supabase env is absent after secret cleanup.
+- Full gates passed:
+  - `npx tsc --noEmit`
+  - `npm run lint`
+  - `npm run test -- --run` (166 passed, 2 skipped)
+  - `npm run test:security`
+  - `npm run build`
+- Production deployment:
+  - Deployment ID: `dpl_FaCPz3s5r778pH2C29Ava2Rrr3Gx`
+  - Alias: `https://webmayestro.tech`
+- Live verification:
+  - `npm run smoke:production` passed.
+  - `/api/health` returned `database`, `demo`, and `forms` as `ok`.
+  - Mobile footer nav display is `flex`.
+  - Link-level overlap check found no footer links covered by the Lumi launcher.
+
+### Recent actions (2026-07-15, contact email and founder-contact)
+
+- Fixed public form notification delivery by forcing contact/demo/waitlist alerts through the site-level Resend environment configuration.
+- Added approved Lumi facts for Mesbah Ghalib as WebMayestro's Founder and CTO with the requested portfolio, Facebook, phone, and email contact channels.
+- Added `/about` to Lumi's allowed page contexts.
+- Full gates passed:
+  - `npx tsc --noEmit`
+  - `npm run lint`
+  - `npm run test -- --run` (171 passed, 2 skipped)
+  - `npm run test:security`
+  - `npm run build`
+- Production deployment:
+  - Deployment ID: `dpl_696vMAKvPwg4sGVJYd79qfWwmork`
+  - Alias: `https://webmayestro.tech`
+- Live verification:
+  - `npm run smoke:production` passed.
+  - `/api/health` returned `database`, `demo`, and `forms` as `ok`.
+  - Production contact form accepted a unique non-duplicate test submission and showed `Message received`.
+  - Production Lumi returned the Mesbah Ghalib founder/CTO contact details and cited approved sources.
+
+### Recent actions (2026-07-15, sci-fi homepage hero video)
+
+- Added the supplied MP4 as `public/videos/hero-loop.mp4`.
+- Reworked the homepage first viewport into a muted autoplay looping sci-fi video hero with dark overlays and a glass-framed dashboard preview.
+- Gates passed:
+  - `npx tsc --noEmit`
+  - `npm run lint`
+  - `npm run build`
+- Production deployment:
+  - Deployment ID: `dpl_6pU4Qvq6LL9YimULZ8TJGVrRLX3f`
+  - Alias: `https://webmayestro.tech`
+- Live verification:
+  - `npm run smoke:production` passed.
+  - Desktop and mobile Playwright checks confirmed `/videos/hero-loop.mp4` is muted, autoplaying, looping, and playing.
+
+### Recent actions (2026-07-15, hero composition refinement)
+
+- Removed the dashboard preview image from the homepage hero so the video artwork and in-video `WebMayestro` brand text are no longer blocked.
+- Shifted hero text to a tighter left composition and adjusted the overlay so the video center remains visible.
+- Gates passed:
+  - `npx tsc --noEmit`
+  - `npm run lint`
+  - `npm run build`
+- Production deployment:
+  - Deployment ID: `dpl_5LKRWPL8wE9HmfJd2s1mdposc5ZP`
+  - Alias: `https://webmayestro.tech`
+- Live verification:
+  - `npm run smoke:production` passed.
+  - Live desktop Playwright screenshot confirmed `/videos/hero-loop.mp4` is playing and the content no longer blocks the video brand focus.
+
+### Recent actions (2026-07-15, hero crop alignment)
+
+- Changed the homepage hero video crop to top alignment so the brain appears directly below the nav without being cut off.
+- Gates passed:
+  - `npx tsc --noEmit`
+  - `npm run lint`
+  - `npm run build`
+- Production deployment:
+  - Deployment ID: `dpl_2DDE4hMUrh4hU8TCaC3jh4NnAKPs`
+  - Alias: `https://webmayestro.tech`
+- Live verification:
+  - `npm run smoke:production` passed.
+  - Playwright confirmed the live section starts at the nav bottom and the video uses `object-top` while continuing muted autoplay loop playback.
+
+### Recent actions (2026-07-15, Lumi founder privacy and links)
+
+- Split Mesbah Ghalib Lumi knowledge into identity-only and explicit contact-detail sources.
+- Made Lumi withhold phone/email on broad founder or creator questions, while still providing them when the visitor asks for contact details.
+- Rendered Lumi answer URLs, email addresses, phone numbers, and internal routes as safe clickable links.
+- Gates passed:
+  - `npm test -- --run src/components/lumi/lumi-chatbot-pet.test.tsx src/lib/lumi/evaluation.test.ts src/lib/lumi/knowledge.test.ts src/lib/lumi/provider.test.ts`
+  - `npx tsc --noEmit`
+  - `npm run lint`
+  - `npm run build`
+- Production deployment:
+  - Deployment ID: `dpl_J2DbH7ELRiEEW4VZk5UJtQoNa1i8`
+  - Alias: `https://webmayestro.tech`
+- Live verification:
+  - `npm run smoke:production` passed.
+  - `/api/health` returned `database`, `demo`, and `forms` as `ok`.
+  - Live mobile Playwright confirmed broad founder questions do not show direct phone/email.
+  - Live mobile Playwright confirmed explicit founder contact details render as clickable portfolio, Facebook, phone, email, and `/contact` links.
+
+### Recent actions (2026-07-15, Facebook hero video overlay)
+
+- Replaced the homepage raw hero video with a guarded client background component.
+- Kept the video hidden until playback starts and disabled video mounting entirely for Facebook in-app user agents.
+- Gates passed:
+  - `npx tsc --noEmit`
+  - `npm run lint`
+  - `npm run build`
+- Production deployment:
+  - Deployment ID: `dpl_FeXC7UREXPEuse7VA9wDKcW2QEGs`
+  - Alias: `https://webmayestro.tech`
+- Live verification:
+  - `npm run smoke:production` passed.
+  - Live normal mobile check renders `/videos/hero-loop.mp4` visibly.
+  - Live Facebook iPhone user-agent check renders no hero `<video>` element, preventing a native play button overlay.
+
+### Recent actions (2026-07-15, homepage hero crop tightening)
+
+- Shifted the homepage hero video up further so the brain artwork sits directly under the navbar with no visible top gap.
+- Kept the Facebook in-app no-video safeguard unchanged.
+- Gates passed:
+  - `npx tsc --noEmit`
+  - `npm run lint`
+  - `npm run build`
+- Production deployment:
+  - Deployment ID: `dpl_77zniBVYvf45QWv2vEzoCvUExLXo`
+  - Alias: `https://webmayestro.tech`
+- Live verification:
+  - `npm run smoke:production` passed.
+  - Live desktop check confirmed `sectionTop` equals `headerBottom` and video translate is `0px -128px`.
+  - Live Facebook mobile check confirmed no hero `<video>` element is rendered.
+
+### Recent actions (2026-07-15, hero brain crop)
+
+- Shifted the homepage hero video crop upward so the brain sits directly below the navbar and the marked top gap is removed.
+- Preserved the Facebook in-app browser no-video fallback from the previous fix.
+- Gates passed:
+  - `npx tsc --noEmit`
+  - `npm run lint`
+  - `npm run build`
+- Production deployment:
+  - Deployment ID: `dpl_B8vpRQxEC92jL2kf2kLk1bUsFXQk`
+  - Alias: `https://webmayestro.tech`
+- Live verification:
+  - `npm run smoke:production` passed.
+  - Desktop Playwright confirmed the hero section starts at the navbar bottom and the video crop is shifted upward by `80px`.
+  - Facebook mobile user-agent check still renders no hero `<video>` element.

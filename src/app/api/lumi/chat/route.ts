@@ -19,6 +19,7 @@ import { requestLumiCompletion } from "@/lib/lumi/provider";
 import { createLumiCompletionStream } from "@/lib/lumi/response";
 import {
   getLumiSmallTalkAnswer,
+  getLumiGroundedFallbackAnswer,
   LUMI_UNSUPPORTED_ANSWER,
 } from "@/lib/lumi/answer-policy";
 import {
@@ -65,6 +66,23 @@ function unavailable(
     },
     {
       status: 503,
+      headers: { "cache-control": "no-store" },
+    },
+  );
+}
+
+function protectionFailureResponse(reason: string) {
+  const code =
+    reason === "rate_limited"
+      ? "rate_limited"
+      : reason === "turnstile_failed" || reason === "setup_required"
+        ? "spam_check_required"
+        : "lumi_unavailable";
+
+  return NextResponse.json(
+    { code, message: getLumiSafeErrorMessage(code) },
+    {
+      status: reason === "rate_limited" ? 429 : 400,
       headers: { "cache-control": "no-store" },
     },
   );
@@ -178,35 +196,10 @@ export async function POST(request: Request) {
   });
 
   if (!protection.ok) {
-    const code =
-      protection.reason === "invalid_request"
-        ? "invalid_request"
-        : "lumi_setup_pending";
-
-    return NextResponse.json(
-      { code, message: getLumiSafeErrorMessage(code) },
-      {
-        status: protection.reason === "rate_limited" ? 429 : 400,
-        headers: { "cache-control": "no-store" },
-      },
-    );
+    return protectionFailureResponse(protection.reason);
   }
 
   const profile = await getDefaultLumiModelProfile();
-  if (!profile || !getLumiCredential(profile.credential_key)) {
-    const sessionId = await provisionLumiSession(
-      getRequestCookie(request, LUMI_SESSION_COOKIE),
-    );
-    void recordLumiEvent({
-      sessionId,
-      profile,
-      status: "setup_pending",
-      inputCharacterCount: parsed.data.message.length,
-    });
-
-    return attachSessionCookie(unavailable("lumi_setup_pending"), sessionId);
-  }
-
   const sessionId = await provisionLumiSession(
     getRequestCookie(request, LUMI_SESSION_COOKIE),
   );
@@ -233,6 +226,28 @@ export async function POST(request: Request) {
     );
   }
 
+  const fallbackAnswer = getLumiGroundedFallbackAnswer(knowledgeDocuments);
+
+  if (!profile || !getLumiCredential(profile.credential_key)) {
+    void recordLumiEvent({
+      requestId,
+      sessionId,
+      profile,
+      status: "completed",
+      inputCharacterCount: parsed.data.message.length,
+      sanitizedErrorClass: "provider_setup_pending_local_fallback",
+    });
+
+    return attachSessionCookie(
+      completionStreamResponse({
+        requestId,
+        answer: fallbackAnswer,
+        citations: createLumiCitations(knowledgeDocuments),
+      }),
+      sessionId,
+    );
+  }
+
   const startedAt = Date.now();
   const completion = await requestLumiCompletion({
     profile,
@@ -252,7 +267,14 @@ export async function POST(request: Request) {
       sanitizedErrorClass: completion.errorClass,
     });
 
-    return attachSessionCookie(unavailable("lumi_unavailable"), sessionId);
+    return attachSessionCookie(
+      completionStreamResponse({
+        requestId,
+        answer: fallbackAnswer,
+        citations: createLumiCitations(knowledgeDocuments),
+      }),
+      sessionId,
+    );
   }
 
   void recordLumiEvent({

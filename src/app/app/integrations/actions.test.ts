@@ -104,4 +104,64 @@ describe("integrations actions", () => {
       }),
     );
   });
+
+  it("normalizes valid sender settings before saving", async () => {
+    mocks.resolveBillingPlan.mockResolvedValue({
+      organization_id: "33333333-3333-4333-8333-333333333333",
+      plan_slug: "starter",
+      source: "subscription",
+    });
+    mocks.upsertIntegration.mockResolvedValue({});
+
+    const formData = new FormData();
+    formData.set("enabled", "on");
+    formData.set("fromEmail", " WebMayestro <HELLO@WEBMAYESTRO.TECH> ");
+    formData.set("replyToEmail", " OWNER@EXAMPLE.COM ");
+    formData.set("notificationEmail", " ALERTS@EXAMPLE.COM ");
+
+    await expect(
+      updateTenantEmailIntegrationAction(
+        defaultTenantIntegrationSettingsState,
+        formData,
+      ),
+    ).resolves.toEqual(
+      expect.objectContaining({
+        success: true,
+      }),
+    );
+
+    expect(mocks.upsertIntegration).toHaveBeenCalledWith(
+      expect.objectContaining({
+        fromEmail: "WebMayestro <hello@webmayestro.tech>",
+        replyToEmail: "owner@example.com",
+        notificationEmail: "alerts@example.com",
+      }),
+    );
+  });
+
+  it("rejects invalid sender settings before saving", async () => {
+    mocks.resolveBillingPlan.mockResolvedValue({
+      organization_id: "33333333-3333-4333-8333-333333333333",
+      plan_slug: "starter",
+      source: "subscription",
+    });
+
+    const formData = new FormData();
+    formData.set("enabled", "on");
+    formData.set("fromEmail", "not-an-email");
+
+    await expect(
+      updateTenantEmailIntegrationAction(
+        defaultTenantIntegrationSettingsState,
+        formData,
+      ),
+    ).resolves.toEqual(
+      expect.objectContaining({
+        success: false,
+        message:
+          "Enter a valid from email, such as WebMayestro <hello@webmayestro.tech>.",
+      }),
+    );
+    expect(mocks.upsertIntegration).not.toHaveBeenCalled();
+  });
 });
